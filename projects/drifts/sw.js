@@ -4,9 +4,20 @@
 // downloads the newest files in the background. Visitors see your changes the
 // NEXT time they open the app. Bump CACHE_VERSION when you add, rename or remove
 // files, so old copies get cleaned out.
-const CACHE_VERSION = 'drifts-v7';
+const CACHE_VERSION = 'drifts-v12';
 const APP_CACHE = `${CACHE_VERSION}-app`;
 const CDN_CACHE = `${CACHE_VERSION}-cdn`;
+
+// The face-detection engine and model (~19 MB) get their own cache, named after the
+// MediaPipe version, so ordinary app updates don't download them again.
+// Change ENGINE_CACHE only when replacing the files in vendor/mediapipe.
+const ENGINE_CACHE = 'drifts-engine-mediapipe-1.2.3';
+const ENGINE_FILES = [
+  'vendor/mediapipe/vision_bundle.js',
+  'vendor/mediapipe/wasm/vision_wasm_internal.js',
+  'vendor/mediapipe/wasm/vision_wasm_internal.wasm',
+  'vendor/mediapipe/face_landmarker.task'
+];
 
 const APP_FILES = [
   './',
@@ -22,6 +33,7 @@ const APP_FILES = [
   'css/ats.css',
   'css/garage.css',
   'css/header.css',
+  'css/scoring.css',
   'css/sheet.css',
   'css/drivemode.css',
   'css/devmode.css',
@@ -36,6 +48,7 @@ const APP_FILES = [
   'js/ats.js',
   'js/ble.js',
   'js/trips.js',
+  'js/scoring.js',
   'js/vision.js',
   'js/fusion.js',
   'js/devmode.js',
@@ -60,18 +73,24 @@ const APP_FILES = [
 const CDN_HOSTS = ['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(APP_CACHE)
-      .then((cache) => cache.addAll(APP_FILES))
-      .then(() => self.skipWaiting())
-  );
+  event.waitUntil(Promise.all([
+    // cache: 'reload' skips the browser's HTTP cache, so a new deploy always stores the new files
+    caches.open(APP_CACHE).then((cache) => cache.addAll(APP_FILES.map((f) => new Request(f, { cache: 'reload' })))),
+    // Engine: only fetch what isn't stored yet. A failure here doesn't block the app;
+    // the files are cached on first use instead.
+    caches.open(ENGINE_CACHE).then(async (cache) => {
+      for (const f of ENGINE_FILES) {
+        if (!(await cache.match(f))) await cache.add(new Request(f, { cache: 'reload' }));
+      }
+    }).catch((err) => console.warn('DRIFTS: face engine not cached yet', err))
+  ]).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(
-        keys.filter((k) => !k.startsWith(CACHE_VERSION)).map((k) => caches.delete(k))
+        keys.filter((k) => !k.startsWith(CACHE_VERSION) && k !== ENGINE_CACHE).map((k) => caches.delete(k))
       ))
       .then(() => self.clients.claim())
   );
@@ -85,6 +104,12 @@ self.addEventListener('fetch', (event) => {
   // MediaPipe + fonts: cache first (they are pinned, so they never change)
   if (CDN_HOSTS.includes(url.hostname)) {
     event.respondWith(cacheFirst(req, CDN_CACHE));
+    return;
+  }
+
+  // Face engine + model: always from the cache once stored (they only change with the version)
+  if (url.origin === self.location.origin && url.pathname.includes('/vendor/mediapipe/')) {
+    event.respondWith(cacheFirst(req, ENGINE_CACHE));
     return;
   }
 
@@ -106,7 +131,12 @@ async function cacheFirst(req, cacheName) {
 async function staleWhileRevalidate(req, event) {
   const cache = await caches.open(APP_CACHE);
   const hit = await cache.match(req, { ignoreSearch: true });
-  const network = fetch(req)
+  // 'no-cache' = always check the server for a newer copy (GitHub Pages caches files for 10 min).
+  // Page navigations can't be copied with new options, so they're rebuilt from the URL.
+  const fresh = req.mode === 'navigate'
+    ? new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' })
+    : new Request(req, { cache: 'no-cache' });
+  const network = fetch(fresh)
     .then((res) => {
       if (res.ok) cache.put(req, res.clone());
       return res;

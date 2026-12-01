@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DRIFTS Build History</title>
+<meta name="description" content="Every build of DRIFTS, the sensor-gated driver drowsiness monitor, from the first vision tester to the current installable app.">
+<link rel="icon" type="image/webp" href="../logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<script>
+  // Match the portfolio's light/dark choice (saved by the main site as localStorage "theme")
+  try { var t = localStorage.getItem('theme'); if (t === 'light' || (!t && matchMedia('(prefers-color-scheme: light)').matches)) document.documentElement.classList.add('light'); } catch (e) {}
+</script>
+<!--
+  DRIFTS build history. To add a build: save it in this folder, add the portfolio wrapper line
+  (see README.md, "Adding a DRIFTS version"), then add an <li class="build"> below and an entry
+  in the `drifts` terminal command in js/features.js.
+-->
+<style>
+:root {
+  --bg: #0a0a0b; --surface: #111113; --surface-2: #17171a;
+  --line: rgba(255,255,255,.08); --line-strong: rgba(255,255,255,.18);
+  --fg: #fafafa; --fg-2: #d4d4d8; --fg-3: #a1a1aa; --fg-4: #71717a;
+  --m-red: #e5372a; --m-blue: #3a6fd8; --m-yellow: #f5c518;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+:root.light {
+  --bg: #fafaf9; --surface: #ffffff; --surface-2: #f4f4f5;
+  --line: rgba(9,9,11,.09); --line-strong: rgba(9,9,11,.2);
+  --fg: #09090b; --fg-2: #27272a; --fg-3: #52525b; --fg-4: #8a8a93;
+  --m-red: #d62718; --m-blue: #1f4fa3; --m-yellow: #f2c200;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg-3); font: 16px/1.6 var(--font-sans); padding: 0 16px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; }
+a { color: var(--fg); }
+a:focus-visible, .btn:focus-visible { outline: 2px solid var(--m-blue); outline-offset: 2px; }
+.nav { display: flex; gap: 18px; flex-wrap: wrap; padding: 20px 0 8px; font: 500 .85rem var(--font-sans); }
+.nav a { color: var(--fg-3); text-decoration: none; }
+.nav a:hover { color: var(--fg); }
+.kicker { font: 500 .72rem var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--fg-4); display: flex; align-items: center; gap: 10px; margin-top: 40px; }
+.kicker::before { content: ""; width: 28px; height: 4px; background: var(--m-red); }
+h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; letter-spacing: -.02em; color: var(--fg); margin: 12px 0 14px; }
+.lead { color: var(--fg-2); max-width: 62ch; margin: 0; }
+
+/* Timeline */
+.builds { list-style: none; margin: 40px 0 0; padding: 0; position: relative; }
+.builds::before { content: ""; position: absolute; left: 11px; top: 8px; bottom: 8px; width: 2px; background: var(--line-strong); }
+.build { position: relative; padding: 0 0 26px 44px; }
+.build::before { content: ""; position: absolute; left: 4px; top: 8px; width: 16px; height: 16px; background: var(--bg); border: 2px solid var(--fg-4); }
+.build.current::before { background: var(--m-red); border-color: var(--m-red); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; }
+.build.current .card { border-color: var(--line-strong); }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.ver { font: 600 .8rem var(--font-mono); color: var(--fg); background: var(--surface-2); border: 1px solid var(--line-strong); padding: 2px 8px; border-radius: 4px; }
+.build.current .ver { background: var(--m-red); border-color: var(--m-red); color: #fff; }
+.head h2 { font-size: 1.15rem; color: var(--fg); margin: 0; letter-spacing: -.01em; }
+.date { font: 500 .78rem var(--font-mono); color: var(--fg-4); margin-left: auto; }
+.card p { margin: 10px 0 0; }
+.card ul { margin: 10px 0 0; padding-left: 20px; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 14px; }
+.file { font: 500 .78rem var(--font-mono); color: var(--fg-4); overflow-wrap: anywhere; }
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 6px; font: 600 .85rem var(--font-sans); text-decoration: none; border: 1px solid var(--line-strong); color: var(--fg); }
+.btn.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.btn:hover { border-color: var(--fg); }
+
+/* Companion pages */
+h3 { color: var(--fg); font-size: 1.1rem; margin: 40px 0 12px; }
+.pages { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.page { display: block; text-decoration: none; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; color: var(--fg-3); border-top: 3px solid var(--c); }
+.page:hover { border-color: var(--line-strong); border-top-color: var(--c); }
+.page b { display: block; color: var(--fg); margin-bottom: 4px; }
+.compare table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: .9rem; }
+.compare th, .compare td { text-align: left; padding: 8px 10px; border-top: 1px solid var(--line); vertical-align: top; }
+.compare th { font: 600 .72rem var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--fg-4); border-top: 0; }
+.compare td:first-child { color: var(--fg); font-weight: 600; white-space: nowrap; }
+.compare code { font-family: var(--font-mono); font-size: .85em; color: var(--fg); }
+@media (max-width: 560px) { .compare table, .compare tbody, .compare tr, .compare td { display: block; } .compare thead { display: none; } .compare td { border-top: 0; padding: 2px 0; } .compare tr { border-top: 1px solid var(--line); padding: 8px 0; } .compare td:nth-child(2)::before { content: "v5: "; color: var(--fg-4); } .compare td:nth-child(3)::before { content: "v6: "; color: var(--fg-4); } }
+.note { margin-top: 36px; font-size: .88rem; color: var(--fg-4); border-top: 1px solid var(--line); padding-top: 16px; }
+.note code { font-family: var(--font-mono); font-size: .85em; }
+@media (max-width: 520px) { .date { margin-left: 0; width: 100%; } .card { padding: 16px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav" aria-label="Site">
+    <a href="../../../#drifts">&larr; Back to portfolio</a>
+    <a href="../">Open the current app</a>
+  </nav>
+
+  <div class="kicker">DRIFTS · build history</div>
+  <h1>Every version, still running</h1>
+  <p class="lead">DRIFTS started as a camera-only model tester and grew into a phone app where cheap sensors decide when the camera wakes. Each build below is kept exactly as it was, so you can open it and see how the idea changed.</p>
+
+  <ol class="builds" reversed>
+    <li class="build current">
+      <div class="card">
+        <div class="head"><span class="ver">v6 · current</span><h2>Offline face model + Driving Score</h2><span class="date">Nov 30 2026 · live</span></div>
+        <p>Installs on a phone like a native app and works offline, with the face model running on the device. The camera judges the eyes with the model’s blink score, and braking, acceleration and turns now feed the sensor stage.</p>
+        <ul>
+          <li>Offline face detection (MediaPipe Face Landmarker) and routine face checks every 15 minutes</li>
+          <li>Research-based Driving Score: hard brakes, rapid acceleration, harsh turns, night miles</li>
+          <li>Driving mode, live GPS speed, Garage maintenance tracker with backup, SOS to a personal contact (carried over from v5)</li>
+        </ul>
+        <div class="meta"><a class="btn primary" href="../">Open v6</a><span class="file">projects/drifts/</span></div>
+      </div>
+    </li>
+    <li class="build">
+      <div class="card">
+        <div class="head"><span class="ver">v5</span><h2>Garage tab + installable app</h2><span class="date">Nov 17 2026</span></div>
+        <p>The first multi-file, installable build. Adds the Garage maintenance tracker, GPS speed and mileage, driving mode, routine face checks and SOS.</p>
+        <div class="meta"><a class="btn" href="v5-garage/">Open v5</a><span class="file">versions/v5-garage/</span></div>
+      </div>
+    </li>
+    <li class="build">
+      <div class="card">
+        <div class="head"><span class="ver">v4</span><h2>Last single-file build</h2><span class="date">Nov 04 2026</span></div>
+        <p>The whole app in one HTML file, with the iOS-style redesign, before it was split into separate files and made installable.</p>
+        <div class="meta"><a class="btn" href="v4-single-file.html">Open v4</a><span class="file">versions/v4-single-file.html</span></div>
+      </div>
+    </li>
+    <li class="build">
+      <div class="card">
+        <div class="head"><span class="ver">v3</span><h2>Bluetooth alert module</h2><span class="date">Oct 22 2026</span></div>
+        <p>Adds the Bluetooth alert module and the Logitech G29 test rig.</p>
+        <div class="meta"><a class="btn" href="v3-bluetooth.html">Open v3</a><span class="file">versions/v3-bluetooth.html</span></div>
+      </div>
+    </li>
+    <li class="build">
+      <div class="card">
+        <div class="head"><span class="ver">v2</span><h2>Sensor-gated monitoring</h2><span class="date">Oct 14 2026</span></div>
+        <p>Phone sensors decide when the camera wakes, the core idea of DRIFTS.</p>
+        <div class="meta"><a class="btn" href="v2-sensor-gated.html">Open v2</a><span class="file">versions/v2-sensor-gated.html</span></div>
+      </div>
+    </li>
+    <li class="build">
+      <div class="card">
+        <div class="head"><span class="ver">v1</span><h2>Vision tester</h2><span class="date">Oct 07 2026</span></div>
+        <p>The starting point: camera-only telemetry with FaceMesh and a MobileNetV2 model tester.</p>
+        <div class="meta"><a class="btn" href="v1-vision-tester.html">Open v1</a><span class="file">versions/v1-vision-tester.html</span></div>
+      </div>
+    </li>
+  </ol>
+
+  <h3>Comparing the alertness score (UFAS): v5 vs v6</h3>
+  <div class="card compare">
+    <p style="margin-top:0">Both use the same formula: <code>UFAS = 100 − (0.45 × eyes + 0.30 × sensors + 0.25 × gaze)</code>, with the same 25-point penalty per camera alert and the same slow recovery. What changed is what feeds it:</p>
+    <table>
+      <thead><tr><th></th><th>v5</th><th>v6</th></tr></thead>
+      <tbody>
+        <tr><td>Eyes closed</td><td>Eye-shape ratio (EAR) below 0.21</td><td>Model’s eyeBlink score at 0.5 or more (EAR only as a fallback)</td></tr>
+        <tr><td>Face model</td><td>MediaPipe FaceMesh, 468 points, loaded from a CDN</td><td>MediaPipe Face Landmarker, 478 points + blendshapes, bundled offline</td></tr>
+        <tr><td>Head angle</td><td>Estimated from the nose position</td><td>From the model’s 3D head-pose matrix</td></tr>
+        <tr><td>Sensor stage</td><td>Any gyro axis over 145°/s adds up to 20; jolts over 2.65 g</td><td>Hard brake +30, very hard brake +60, rapid acceleration +20, harsh turn +30 (GPS speed and true yaw rate); jolts over 2.65 g</td></tr>
+      </tbody>
+    </table>
+    <p>Each build keeps its own trip log, Garage and settings in your browser, so test drives don’t mix.</p>
+  </div>
+
+  <h3>Companion pages</h3>
+  <div class="pages">
+    <a class="page" href="../inside/" style="--c:var(--m-blue)"><b>Inside DRIFTS</b>How the face model works, the app flow, and a viewer for the three neural networks.</a>
+    <a class="page" href="../dms-simulation.html" style="--c:var(--m-yellow)"><b>Vision check</b>The camera stage's rules with a synthetic driver, or your own camera.</a>
+  </div>
+
+  <p class="note">Builds v1–v5 use your camera through the browser and load their libraries from public CDNs at pinned versions; v6 carries its face model with it. The v5 archive has offline mode turned off so it can’t interfere with the live app. On a phone, every build first shows a notice that it is a testing version and must not be used while driving without supervision. The old address <code>projects/drifts/v3-bluetooth.html</code> now opens the current app so saved home-screen links keep working; the archived v3 is the one listed above.</p>
+</div>
+</body>
+</html>

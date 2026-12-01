@@ -1108,8 +1108,15 @@ main > section:nth-of-type(3n+3) { --block: var(--m-yellow); }
     .spotlight-copy .section-kicker { display: inline-flex; justify-content: center; }
     .spotlight-brand { justify-content: center; }
     .pipeline, .spotlight-copy .tags { text-align: left; }
-    .spotlight-copy .tags, .spotlight-actions { justify-content: center; }
+    .spotlight-copy .tags, .spotlight-actions, .spotlight-history { justify-content: center; }
 }
+
+/* DRIFTS earlier builds: a quiet row of links under the spotlight buttons */
+.spotlight-history { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 18px 0 0; font: 500 0.8rem var(--font-mono); color: var(--fg-4); }
+.spotlight-history a { color: var(--fg-2); text-decoration: none; border-bottom: 1px solid var(--line-strong); padding-bottom: 1px; }
+.spotlight-history a:hover, .spotlight-history a:focus-visible { color: var(--fg); border-bottom-color: var(--m-red); }
+.spotlight-history .spotlight-history-all { border-bottom: 0; }
+.spotlight-history .spotlight-history-all i { font-size: 0.7em; margin-left: 2px; }
 
 @media (max-width: 640px) {
     .hero-portrait { max-width: 230px; }

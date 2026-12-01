@@ -29,11 +29,11 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="css/style.css?v=20261117a">
-    <link rel="stylesheet" href="css/features.css?v=20261117a">
-    <link rel="stylesheet" href="css/theme.css?v=20261117a">
-    <link rel="stylesheet" href="css/case-study.css?v=20261117a">
-    <link rel="stylesheet" href="css/games.css?v=20261117a">
+    <link rel="stylesheet" href="css/style.css?v=20261201c">
+    <link rel="stylesheet" href="css/features.css?v=20261201c">
+    <link rel="stylesheet" href="css/theme.css?v=20261201c">
+    <link rel="stylesheet" href="css/case-study.css?v=20261201c">
+    <link rel="stylesheet" href="css/games.css?v=20261201c">
 
     <!-- Zero-flicker theme initializer: dark by default, light only if chosen -->
     <script>
@@ -163,7 +163,7 @@
                             Always-on face tracking drains batteries and feels invasive. DRIFTS flips the order: cheap phone sensors watch how the vehicle moves, and only when driving turns irregular does the vision stage wake up to check the driver's face. A Bluetooth module then handles the alarm with a buzzer and vibration motors.
                         </p>
                         <p>
-                            The latest build installs on a phone like a native app and keeps working offline. While a trip runs, a driving mode limits the app to the Monitor screen and keeps the display awake. It also adds a Garage tab for vehicle maintenance, GPS speed and mileage, and an SOS button that only reaches the driver's own emergency contact.
+                            The latest build installs on a phone like a native app, and face detection runs on the device, so it works offline. Besides the checks triggered by the sensors, the camera does a routine face check every 15 minutes. A Driving Score rates hard braking, rapid acceleration, harsh turns and night miles, using thresholds taken from published research. While a trip runs, a driving mode limits the app to the Monitor screen and keeps the display awake. It also adds live GPS speed, a Garage maintenance tracker with backup and restore, and an SOS button that only reaches the driver's own emergency contact, never emergency services.
                         </p>
 
                         <ol class="pipeline">
@@ -178,7 +178,7 @@
                                 <span class="pipeline-num">02</span>
                                 <div>
                                     <strong>Gated vision check</strong>
-                                    <span>Camera wakes, MediaPipe FaceMesh tracks 468 landmarks</span>
+                                    <span>Camera wakes, MediaPipe Face Landmarker tracks 478 points on-device, offline</span>
                                 </div>
                             </li>
                             <li class="pipeline-step">
@@ -194,15 +194,25 @@
                             <span>Sensor Fusion</span>
                             <span>MediaPipe</span>
                             <span>Web Bluetooth</span>
-                            <span>MobileNetV2</span>
+                            <span>On-device ML (WebAssembly)</span>
                             <span>Logitech G29 + ATS test rig</span>
                             <span>Installable PWA</span>
                         </div>
 
                         <div class="spotlight-actions">
                             <a href="projects/drifts/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Open Full Prototype <i class="fas fa-arrow-up-right-from-square"></i></a>
+                            <a href="projects/drifts/inside/" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Inside DRIFTS <i class="fas fa-microchip"></i></a>
                             <button class="btn btn-ghost open-modal-btn" data-modal-target="#modal-dms">Vision Model Simulation <i class="fas fa-eye"></i></button>
                         </div>
+                        <p class="spotlight-history">
+                            <span>Earlier builds:</span>
+                            <a href="projects/drifts/versions/v1-vision-tester.html" target="_blank" rel="noopener noreferrer">v1</a>
+                            <a href="projects/drifts/versions/v2-sensor-gated.html" target="_blank" rel="noopener noreferrer">v2</a>
+                            <a href="projects/drifts/versions/v3-bluetooth.html" target="_blank" rel="noopener noreferrer">v3</a>
+                            <a href="projects/drifts/versions/v4-single-file.html" target="_blank" rel="noopener noreferrer">v4</a>
+                            <a href="projects/drifts/versions/v5-garage/" target="_blank" rel="noopener noreferrer">v5</a>
+                            <a href="projects/drifts/versions/" target="_blank" rel="noopener noreferrer" class="spotlight-history-all">Build history <i class="fas fa-arrow-right"></i></a>
+                        </p>
                     </div>
 
                     <div class="spotlight-device reveal">
@@ -935,7 +945,7 @@
         <button class="modal-close-btn" aria-label="Close modal">&times;</button>
         <div class="modal-header"><h3 id="modal-title-dms">DRIFTS — Vision Stage Simulation</h3></div>
         <div class="modal-body">
-            <p><strong>What this is:</strong> A simulation of the DRIFTS vision stage, the part that only runs after the phone's motion sensors flag irregular driving. It visualizes driver drowsiness and attention telemetry from a lightweight MobileNetV2-based model, the kind of network small enough to run on a phone or an edge board.</p>
+            <p><strong>What this is:</strong> The DRIFTS vision stage, the part that only runs after the phone's motion sensors flag irregular driving. It applies the app's own rules: eyes closed for longer than half a second, or a head turned outside the road zone, raises an alert, and a clear 7-second look puts the camera back to sleep. Try the synthetic driver's scenarios, or switch to <em>My camera</em> to run the same MediaPipe Face Landmarker the app uses, entirely on your device.</p>
             <p><strong>Why it matters:</strong> Keeping the camera and the neural network gated behind cheap sensor checks is what makes all-day driver monitoring practical on battery power.</p>
 
             <div class="modal-media-section">
@@ -1018,12 +1028,12 @@
         </section>
     </div>
 
-    <script src="js/main.js?v=20261117a"></script>
-    <script src="js/projects-data.js?v=20261117a"></script>
-    <script src="js/experience-data.js?v=20261117a"></script>
-    <script src="js/case-study.js?v=20261117a"></script>
-    <script src="js/features.js?v=20261117a"></script>
-    <script src="js/logic-game.js?v=20261117a"></script>
-    <script src="js/games.js?v=20261117a"></script>
+    <script src="js/main.js?v=20261201c"></script>
+    <script src="js/projects-data.js?v=20261201c"></script>
+    <script src="js/experience-data.js?v=20261201c"></script>
+    <script src="js/case-study.js?v=20261201c"></script>
+    <script src="js/features.js?v=20261201c"></script>
+    <script src="js/logic-game.js?v=20261201c"></script>
+    <script src="js/games.js?v=20261201c"></script>
 </body>
 </html>

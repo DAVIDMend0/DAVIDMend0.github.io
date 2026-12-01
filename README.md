@@ -40,13 +40,15 @@ Hosted on GitHub Pages. Built by hand with plain HTML, CSS and JavaScript: no fr
 │       ├── index.html             # Current DRIFTS app (served at /projects/drifts/)
 │       ├── css/ js/ icons/        # The app's styles, one script per feature, PWA icons
 │       ├── manifest.webmanifest   # "Add to Home Screen" / install info
-│       ├── sw.js                  # Service worker: offline use (bump CACHE_VERSION on changes)
-│       ├── README.md              # How the app's files fit together
+│       ├── sw.js                  # Service worker: offline use (bump CACHE_VERSION on changes;
+│       │                          #   vendor/mediapipe keeps its own ENGINE_CACHE)
+│       ├── vendor/mediapipe/      # Offline face engine + model (~19 MB, Apache 2.0, keep NOTICE.txt)
+│       ├── inside/                # "Inside DRIFTS" explainer; netview*.js = own network viewer reading models/*.tflite
 │       ├── v3-bluetooth.html      # Old address, redirects to the app
-│       ├── dms-simulation.html    # Vision-stage simulation
+│       ├── dms-simulation.html    # Vision check: app rules + synthetic driver or live camera (vendor model)
 │       ├── portfolio-wrapper.js   # Phone safety notice + desktop "Back to portfolio" link
 │       ├── logo.webp
-│       └── versions/              # Earlier builds: v1-vision-tester, v2-sensor-gated, v3-bluetooth, v4-single-file
+│       └── versions/              # Build history page (index.html) + v1-vision-tester, v2-sensor-gated, v3-bluetooth, v4-single-file, v5-garage/
 ```
 
 ## Project write-ups
@@ -87,12 +89,39 @@ The "Read the full brief" button on each Professional Experience card opens the 
 
 To add a job: add an entry to `js/experience-data.js`, copy the `experience-card` block in `index.html`, and set its button's `data-case-open` to the new `id`.
 
-## Adding a DRIFTS version
+## DRIFTS versions
 
-1. Save the file in `projects/drifts/versions/`.
-2. Just before `</body>`, add:
+Every build stays online. Visitors find them on the **Build history** page (`projects/drifts/versions/`), linked from the DRIFTS section ("Earlier builds: v1 v2 v3 v4 v5 · Build history"), from Inside DRIFTS, and from the terminal (`drifts --versions`, `drifts open v2`, `drifts history`).
+
+| Build | Date | Address | What it is |
+|---|---|---|---|
+| v6 (current) | Nov 30 2026 | `projects/drifts/` | Offline face model (Face Landmarker, blink score), research-based Driving Score feeding the sensor stage. Multi-file PWA (`css/`, `js/`, `vendor/`, `sw.js`). |
+| v5 | Nov 17 2026 | `projects/drifts/versions/v5-garage/` | First multi-file, installable build: Garage tab, GPS speed and mileage, driving mode, routine face checks, SOS |
+| v4 | Nov 04 2026 | `projects/drifts/versions/v4-single-file.html` | Last single-file build (iOS-style redesign) |
+| v3 | Oct 22 2026 | `projects/drifts/versions/v3-bluetooth.html` | Adds the Bluetooth alert module + G29 test rig |
+| v2 | Oct 14 2026 | `projects/drifts/versions/v2-sensor-gated.html` | Phone sensors decide when the camera wakes |
+| v1 | Oct 07 2026 | `projects/drifts/versions/v1-vision-tester.html` | Vision tester: FaceMesh + MobileNetV2 |
+
+Companion pages: `projects/drifts/inside/` (Inside DRIFTS explainer + network viewer) and `projects/drifts/dms-simulation.html` (Vision check).
+
+Things to know:
+
+- **`projects/drifts/v3-bluetooth.html` is a redirect** to the current app, so old home-screen bookmarks keep working. The archived v3 is the one in `versions/`.
+- **Archived builds are frozen.** v1–v4 load MediaPipe (and v1 Lucide icons) from public CDNs, pinned to exact versions (`face_mesh@0.4.1633559619`, `camera_utils@0.3.1675466862`, `drawing_utils@0.3.1675466124`, `lucide@1.85.0`) so a library update can't break them. Tailwind's play CDN (`cdn.tailwindcss.com`) is unversioned; if it ever changes, v1 and v4 would be the ones to check.
+- **v5 vs v6 alertness score (UFAS).** Same formula (`100 − (0.45 eyes + 0.30 sensors + 0.25 gaze)`), same ceiling penalty (25 per camera alert) and recovery. Different inputs:
+  - *Eyes closed:* v5 = eye-shape ratio (EAR) < 0.21 from FaceMesh 468 (CDN). v6 = eyeBlink blendshape ≥ 0.5 from Face Landmarker 478 (bundled), EAR as fallback.
+  - *Head angle:* v5 = nose-position estimate. v6 = the model's 3D head-pose matrix.
+  - *Sensor anomaly:* v5 = any gyro axis > 145°/s adds up to 20. v6 = `js/scoring.js` impulses: hard brake +30, very hard +60, rapid acceleration +20, harsh turn +30. Both add for jolts > 2.65 g.
+- **The v5 archive is changed in two ways only, so it can be tested next to v6:** its storage keys are `drifts-v5:*` instead of `drifts:*` (separate trip log, Garage and settings), and its service worker is off (`js/pwa.js` is a stub, no `sw.js`, no manifest link), because two DRIFTS workers on one site would delete each other's caches. The scoring code (`session.js`, `fusion.js`, `sensors.js`, `vision.js`) is untouched. Source: `DRIFTS_Reinforced_V1_BACKUP` (outside this repo).
+- They all share `projects/drifts/portfolio-wrapper.js` (phone safety notice + "Back to portfolio"). Don't move or rename it.
+- The current app's service worker (`sw.js`) covers the whole `projects/drifts/` folder, so it also caches visited versions. That's harmless, but bump `CACHE_VERSION` after editing any file in the folder.
+
+### Adding a DRIFTS version
+
+1. Before replacing the app, copy the current build into `projects/drifts/versions/` (e.g. `versions/v6-<short-name>/`, like `v5-garage/`). Then, as was done for v5: leave out `sw.js`, remove the manifest `<link>`, replace `js/pwa.js` with a stub, rename the storage keys (`drifts:` → `drifts-v6:`), and point the wrapper at `../../portfolio-wrapper.js` with `data-home="../../../../"`. Keep `vendor/mediapipe/` inside the archive folder, since the build loads its face model from there.
+2. Just before `</body>`, make sure it has:
    `<script src="../portfolio-wrapper.js" data-home="../../../"></script>`
-3. Add it to the `versions` list in the `drifts` command in `js/features.js`.
+3. Add a card to `projects/drifts/versions/index.html`, a link to the "Earlier builds" row in `index.html`, the `versions` list in the `drifts` command in `js/features.js`, and a row in the table above.
 
 ## Logic Gates game
 

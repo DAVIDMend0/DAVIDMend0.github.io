@@ -29,7 +29,7 @@ function handleArrivedSafely() {
   vPill.classList.remove('active');
   document.getElementById('island-cam-dot').classList.remove('cam-active');
   document.getElementById('cam-timer-lbl').textContent = 'Standby (Saves Battery)';
-  document.getElementById('dev-cam-status').textContent = 'Gated Standby • 468 Landmarks';
+  document.getElementById('dev-cam-status').textContent = 'Gated Standby • 478 Landmarks';
 
   // 2. Disconnect phone hardware sensors (IMU + GPS)
   window.removeEventListener('devicemotion', handleDeviceMotion);

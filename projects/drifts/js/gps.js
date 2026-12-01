@@ -46,6 +46,7 @@ function handleGPSPosition(pos) {
     appState.speedMph = Math.round(mps * GPS_CONFIG.mpsToMph);
     appState.speedAt = Date.now();
     updateSpeedDisplay();
+    if (accurate || c.speed != null) scoringOnSpeed(mps * GPS_CONFIG.mpsToMph, fix.t);   // braking / acceleration (js/scoring.js)
   }
   updateRestCard();
 
@@ -58,6 +59,7 @@ function handleGPSPosition(pos) {
       const miles = dist / GPS_CONFIG.metersPerMile;
       maintAddGPSMiles(miles);   // Garage odometer (if enabled)
       tripAddMiles(miles);       // trip log distance (always)
+      scoringOnMiles(miles);     // late-night miles for the driving score
     }
   }
   gpsState.last = fix;
@@ -72,6 +74,7 @@ function updateSpeedDisplay() {
 // Called when the trip ends and GPS stops
 function resetGPS() {
   gpsState.last = null;
+  scoringReset();
   appState.speedAt = 0;
   updateSpeedDisplay();
 }

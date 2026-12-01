@@ -24,6 +24,8 @@ const appState = {
   webcamRunning: false,
   faceDetected: false,
   ear: 0.31,
+  eyeBlink: null,       // 0 = open … 1 = closed (MediaPipe blendshapes)
+  eyeClosed: false,     // this frame's eyes-closed signal used by the fusion loop
   yaw: 0,
   pitch: 0,
   pitchBaseline: null,

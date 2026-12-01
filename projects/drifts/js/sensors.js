@@ -94,22 +94,11 @@ function handleDeviceMotion(event) {
   const acc = event.accelerationIncludingGravity;
   const rot = event.rotationRate;
 
-  // Significantly reduced sensitivity: only extreme, violent swerves or very hard jolts
-  // will build up anomaly score. Everyday turns, bumps, and stops are ignored.
+  // Harsh turns are judged by js/scoring.js (speed × true yaw rate, any phone orientation).
+  // The old "any axis over 145°/s" rule was removed: picking the phone up could trigger it.
+  scoringOnMotion(event);
   if (rot && (rot.alpha !== null || rot.beta !== null || rot.gamma !== null)) {
-    const yawRate = Math.max(
-      Math.abs(rot.alpha || 0),
-      Math.abs(rot.beta || 0),
-      Math.abs(rot.gamma || 0)
-    );
-    appState.gyroRate = yawRate;
-
-    // Require a very sharp whip/swerve (> 145 deg/s) with a gentle multiplier
-    if (yawRate > 145) {
-      const dirSpike = Math.min(20, (yawRate - 145) * 0.16);
-      appState.drivingAnomalyScore = Math.min(100, appState.drivingAnomalyScore + dirSpike);
-      appState.lastAnomalySource = 'S';
-    }
+    appState.gyroRate = Math.max(Math.abs(rot.alpha || 0), Math.abs(rot.beta || 0), Math.abs(rot.gamma || 0));
   }
 
   if (acc && acc.x !== null) {
@@ -117,8 +106,10 @@ function handleDeviceMotion(event) {
     appState.accelG = totalG;
     const gDelta = Math.abs(totalG - 1.0);
 
-    // Require a heavy impact/jolt (> 1.65g deviation, i.e. > 2.65g total) with smaller gain
+    // Possible impact: a jolt far beyond normal driving (> 2.65 g total). Braking, starts and
+    // turns are scored separately in js/scoring.js using GPS speed and yaw.
     if (gDelta > 1.65) {
+      appState.lastAnomalyReason = 'Severe jolt (possible impact)';
       appState.drivingAnomalyScore = Math.min(100, appState.drivingAnomalyScore + (gDelta - 1.65) * 14);
       appState.lastAnomalySource = 'S';
     }

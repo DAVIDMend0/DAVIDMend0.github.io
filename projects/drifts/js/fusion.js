@@ -36,7 +36,7 @@ function updateFusionPipeline() {
   if (appState.visionActive) {
     if (appState.faceDetected) {
       // A closure only counts once it outlasts a normal blink
-      const rawClosed = appState.ear < 0.21;
+      const rawClosed = appState.eyeClosed;   // set by js/vision.js (blink score, or eye-shape fallback)
       if (rawClosed) {
         if (appState.eyesClosedSince === null) appState.eyesClosedSince = now;
         appState.eyesClosedFor = (now - appState.eyesClosedSince) / 1000;

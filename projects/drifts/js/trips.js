@@ -18,6 +18,7 @@ const TRIP_EVENT_META = {
   collision: { icon: '✱', color: '#FF3B30', label: 'ATS collision' },
   fine:      { icon: '$', color: '#FF9500', label: 'ATS fine' },
   routine:   { icon: '◎', color: '#007AFF', label: 'Routine face check' },
+  drive:     { icon: '⚠', color: '#FF9500', label: 'Driving event' },
   sos:       { icon: '✆', color: '#FF3B30', label: 'SOS contact' },
   end:       { icon: '■', color: '#5856D6', label: 'Trip ended' }
 };
@@ -55,6 +56,7 @@ function beginTripLog() {
     start: Date.now(), end: null,
     lowest: 100, final: null, alerts: 0, alarms: 0,
     miles: 0, maxMph: 0,     // from GPS (js/gps.js)
+    driving: newDrivingStats(),   // driving-score events (js/scoring.js)
     events: []
   };
   tripLog.unshift(currentTrip);
@@ -161,6 +163,7 @@ function clearTripLog() {
 
 function renderTripLog() {
   tripRenderedAt = Date.now();
+  renderDrivingScore();
   const chart = document.getElementById('trip-chart');
   const list = document.getElementById('trip-list');
   if (!chart || !list) return;
@@ -197,6 +200,8 @@ function renderTripLog() {
     const meta = [dur, `${t.alerts} camera alert${t.alerts === 1 ? '' : 's'}`, endTxt];
     if (t.alarms) meta.splice(2, 0, `${t.alarms} alarm${t.alarms === 1 ? '' : 's'}`);
     if (t.miles >= 0.1) meta.splice(1, 0, `${t.miles.toFixed(1)} mi`, `top ${t.maxMph} mph`);
+    const ds = tripDrivingScore(t);
+    if (ds) meta.unshift(`Driving ${ds.score}`);
     const events = open ? t.events.slice().reverse().map(e => {
       const m = TRIP_EVENT_META[e.type] || { icon: '•', color: '#8E8E93', label: e.type };
       const time = new Date(e.t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' });

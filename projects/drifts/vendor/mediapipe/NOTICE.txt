@@ -1,0 +1,12 @@
+MediaPipe Tasks Vision 1.2.3 (@mediapipe/tasks-vision) and the Face Landmarker model
+(face_landmarker.task, float16 v1) by Google, licensed under the Apache License 2.0:
+https://www.apache.org/licenses/LICENSE-2.0
+
+Bundled here so DRIFTS face checks work with no internet. Files are unmodified:
+  vision_bundle.js               from the npm package (classic-script build, global "Vision")
+  wasm/vision_wasm_internal.js   from the npm package
+  wasm/vision_wasm_internal.wasm from the npm package
+  face_landmarker.task           from https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
+
+To update: download a newer @mediapipe/tasks-vision, replace these files, and bump
+CACHE_VERSION in sw.js.

@@ -6,23 +6,62 @@
 const videoEl = document.getElementById('webcam-video');
 const canvasEl = document.getElementById('vision-canvas');
 const ctx = canvasEl.getContext('2d');
-let faceMesh = null;
+
+// MediaPipe Tasks "Face Landmarker", loaded from vendor/mediapipe (works offline).
+// It finds 478 face points, eye-blink scores (blendshapes) and a 3D head-pose matrix.
+const FACE_MODEL = {
+  wasmPath: 'vendor/mediapipe/wasm',
+  modelPath: 'vendor/mediapipe/face_landmarker.task',
+  blinkClosed: 0.5,        // eyeBlink blendshape (0 open … 1 closed) above this = closed
+  earClosed: 0.21          // fallback if blendshapes are missing: eye aspect ratio below this = closed
+};
+let faceLandmarker = null;
+let faceDrawer = null;
+let lastVideoTime = -1;
 
 async function initMediaPipe() {
+  setFaceModelStatus('loading');
   try {
-    faceMesh = new FaceMesh({
-      locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/${file}`
-    });
-    faceMesh.setOptions({
-      maxNumFaces: 1,
-      refineLandmarks: true,
-      minDetectionConfidence: 0.5,
+    if (!window.Vision) throw new Error('MediaPipe library (vendor/mediapipe/vision_bundle.js) did not load');
+    const { FilesetResolver, FaceLandmarker, DrawingUtils } = window.Vision;
+    const fileset = await FilesetResolver.forVisionTasks(FACE_MODEL.wasmPath);
+    const options = (delegate) => ({
+      baseOptions: { modelAssetPath: FACE_MODEL.modelPath, delegate },
+      runningMode: 'VIDEO',
+      numFaces: 1,
+      outputFaceBlendshapes: true,
+      outputFacialTransformationMatrixes: true,
+      minFaceDetectionConfidence: 0.5,
+      minFacePresenceConfidence: 0.5,
       minTrackingConfidence: 0.5
     });
-    faceMesh.onResults(onMediaPipeResults);
+    try {
+      faceLandmarker = await FaceLandmarker.createFromOptions(fileset, options('GPU'));
+    } catch (gpuErr) {
+      console.warn('DRIFTS: GPU face model unavailable, using CPU', gpuErr);
+      faceLandmarker = await FaceLandmarker.createFromOptions(fileset, options('CPU'));
+    }
+    faceDrawer = new DrawingUtils(ctx);
+    setFaceModelStatus('ready');
   } catch (e) {
     console.warn('MediaPipe initialization error:', e);
+    setFaceModelStatus('failed');
   }
+}
+
+// Shows whether the face model is loaded and stored for offline use (Sensors tab)
+async function setFaceModelStatus(state) {
+  const el = document.getElementById('dev-model-status');
+  if (!el) return;
+  if (state === 'loading') { el.textContent = 'Face model: loading…'; el.style.color = '#8E8E93'; return; }
+  if (state === 'failed') { el.textContent = 'Face model failed to load'; el.style.color = '#FF3B30'; return; }
+  let offline = false;
+  try {
+    offline = !!(await caches.match(FACE_MODEL.modelPath)) && !!(await caches.match(FACE_MODEL.wasmPath + '/vision_wasm_internal.wasm'));
+  } catch (e) {}
+  el.textContent = offline ? 'Face model ready • works offline ✓' : 'Face model ready • saving for offline…';
+  el.style.color = offline ? '#34C759' : '#FF9500';
+  if (!offline && 'serviceWorker' in navigator) setTimeout(() => setFaceModelStatus('ready'), 5000);
 }
 
 function activateStage2Vision(reasonText, sourceCode = 'M', opts = {}) {
@@ -114,10 +153,16 @@ function stopRealWebcam() {
   appState.faceDetected = false;
 }
 
-async function pumpWebcamToFaceMesh() {
+function pumpWebcamToFaceMesh() {
   if (!appState.webcamRunning) return;
-  if (appState.visionActive && videoEl.readyState >= 2 && faceMesh) {
-    await faceMesh.send({ image: videoEl });
+  // Only analyze new video frames (the camera is usually slower than the screen)
+  if (appState.visionActive && videoEl.readyState >= 2 && faceLandmarker && videoEl.currentTime !== lastVideoTime) {
+    lastVideoTime = videoEl.currentTime;
+    try {
+      onFaceResults(faceLandmarker.detectForVideo(videoEl, performance.now()));
+    } catch (e) {
+      console.warn('DRIFTS: face detection error', e);
+    }
   }
   requestAnimationFrame(pumpWebcamToFaceMesh);
 }
@@ -133,7 +178,24 @@ function calcEAR(lm, idx) {
   return (v1 + v2) / (2.0 * h);
 }
 
-function onMediaPipeResults(results) {
+// Head rotation in degrees from the 4x4 facial transformation matrix (column-major).
+// Yaw = turning left/right, pitch = nodding up/down.
+function headPoseFromMatrix(m) {
+  const d = m.data;
+  const r = (row, col) => d[col * 4 + row];
+  const pitch = Math.asin(Math.max(-1, Math.min(1, -r(1, 2)))) * 180 / Math.PI;
+  const yaw = Math.atan2(r(0, 2), r(2, 2)) * 180 / Math.PI;
+  return { yaw, pitch };
+}
+
+function blendshapeScore(result, name) {
+  const cats = result.faceBlendshapes && result.faceBlendshapes[0] && result.faceBlendshapes[0].categories;
+  if (!cats) return null;
+  const c = cats.find(x => x.categoryName === name);
+  return c ? c.score : null;
+}
+
+function onFaceResults(result) {
   // Dynamically match canvas resolution to incoming camera frame dimensions
   if (videoEl.videoWidth && videoEl.videoHeight) {
     if (canvasEl.width !== videoEl.videoWidth || canvasEl.height !== videoEl.videoHeight) {
@@ -148,22 +210,34 @@ function onMediaPipeResults(results) {
   ctx.clearRect(0, 0, w, h);
   ctx.translate(w, 0);
   ctx.scale(-1, 1);
-  ctx.drawImage(results.image, 0, 0, w, h);
+  ctx.drawImage(videoEl, 0, 0, w, h);
 
-  if (results.multiFaceLandmarks && results.multiFaceLandmarks.length > 0) {
+  if (result.faceLandmarks && result.faceLandmarks.length > 0) {
     appState.faceDetected = true;
-    const lm = results.multiFaceLandmarks[0];
+    const lm = result.faceLandmarks[0];
     const leftE = calcEAR(lm, [33, 160, 158, 133, 153, 144]);
     const rightE = calcEAR(lm, [362, 385, 387, 263, 373, 380]);
     appState.ear = (leftE + rightE) / 2;
 
-    const nose = lm[1], lEye = lm[33], rEye = lm[263];
-    const eyeMidX = (lEye.x + rEye.x) / 2;
-    const eyeMidY = (lEye.y + rEye.y) / 2;
-    const eyeDist = dist2D(lEye, rEye) || 0.1;
+    // Eyes: the model's blink scores are more reliable than the eye-shape ratio
+    const blinkL = blendshapeScore(result, 'eyeBlinkLeft');
+    const blinkR = blendshapeScore(result, 'eyeBlinkRight');
+    appState.eyeBlink = blinkL != null && blinkR != null ? (blinkL + blinkR) / 2 : null;
+    appState.eyeClosed = appState.eyeBlink != null ? appState.eyeBlink >= FACE_MODEL.blinkClosed : appState.ear < FACE_MODEL.earClosed;
 
-    const rawYaw = ((nose.x - eyeMidX) / eyeDist) * -75;
-    const rawPitchRatio = (nose.y - eyeMidY) / eyeDist;
+    // Head pose: real angles from the 3D matrix, or the old nose-position estimate as a fallback
+    let rawYaw, rawPitchRatio;
+    const matrix = result.facialTransformationMatrixes && result.facialTransformationMatrixes[0];
+    if (matrix) {
+      const pose = headPoseFromMatrix(matrix);
+      rawYaw = pose.yaw;
+      rawPitchRatio = -pose.pitch / 75;   // same units as the fallback, so the baseline code below is unchanged
+    } else {
+      const nose = lm[1], lEye = lm[33], rEye = lm[263];
+      const eyeDist = dist2D(lEye, rEye) || 0.1;
+      rawYaw = ((nose.x - (lEye.x + rEye.x) / 2) / eyeDist) * -75;
+      rawPitchRatio = (nose.y - (lEye.y + rEye.y) / 2) / eyeDist;
+    }
 
     // Auto-calibrate neutral forward gaze so the driver doesn't have to look down
     if (appState.pitchBaseline === null) {
@@ -178,9 +252,12 @@ function onMediaPipeResults(results) {
     appState.yaw = rawYaw - appState.yawBaseline;
     appState.pitch = (appState.pitchBaseline - rawPitchRatio) * 75;
 
-    drawConnectors(ctx, lm, FACEMESH_TESSELATION, { color: '#0A84FF35', lineWidth: 0.6 });
-    drawConnectors(ctx, lm, FACEMESH_RIGHT_EYE, { color: '#30D158', lineWidth: 1.6 });
-    drawConnectors(ctx, lm, FACEMESH_LEFT_EYE, { color: '#30D158', lineWidth: 1.6 });
+    if (faceDrawer) {
+      const FL = window.Vision.FaceLandmarker;
+      faceDrawer.drawConnectors(lm, FL.FACE_LANDMARKS_TESSELATION, { color: '#0A84FF35', lineWidth: 0.6 });
+      faceDrawer.drawConnectors(lm, FL.FACE_LANDMARKS_RIGHT_EYE, { color: '#30D158', lineWidth: 1.6 });
+      faceDrawer.drawConnectors(lm, FL.FACE_LANDMARKS_LEFT_EYE, { color: '#30D158', lineWidth: 1.6 });
+    }
   } else {
     appState.faceDetected = false;
   }

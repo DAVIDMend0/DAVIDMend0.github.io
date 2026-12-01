@@ -22,9 +22,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 
-<!-- MediaPipe (pinned versions: change both here and in js/vision.js together) -->
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils@0.3.1675466124/drawing_utils.js" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/face_mesh.js" crossorigin="anonymous"></script>
 
 <!-- Styles (order matters: later files override earlier ones) -->
 <link rel="stylesheet" href="css/base.css">
@@ -37,6 +34,7 @@
 <link rel="stylesheet" href="css/ats.css">
 <link rel="stylesheet" href="css/garage.css">
 <link rel="stylesheet" href="css/header.css">
+<link rel="stylesheet" href="css/scoring.css">
 <link rel="stylesheet" href="css/sheet.css">
 <link rel="stylesheet" href="css/drivemode.css">
 <link rel="stylesheet" href="css/devmode.css">
@@ -230,6 +228,10 @@
 
     <!-- ==================== HISTORY & LOGS SCREEN ==================== -->
     <div class="screen" id="screen-history">
+      <!-- DRIVING SCORE (js/scoring.js): how you drive, separate from UFAS (how alert you are) -->
+      <div class="section-label">How You Drive</div>
+      <div class="card" id="driving-score-card"></div>
+
       <div class="section-label">
         <span>UFAS Log • Last 7 Trips <span id="trip-count-lbl" style="letter-spacing:0;font-weight:500;color:#8E8E93;">0 of 7</span></span>
         <button class="trip-clear" id="trip-clear-btn" onclick="clearTripLog()">Clear</button>
@@ -490,7 +492,8 @@
         <div class="device-left">
           <div>
             <div class="device-name">Front Facing Camera (MediaPipe)</div>
-            <div class="device-status" id="dev-cam-status" style="color:#34C759;">Gated Standby • 468 Landmarks</div>
+            <div class="device-status" id="dev-cam-status" style="color:#34C759;">Gated Standby • 478 Landmarks</div>
+            <div class="device-status" id="dev-model-status" style="color:#8E8E93;">Face model: loading…</div>
           </div>
         </div>
         <span class="bind-pill">Test ›</span>
@@ -627,6 +630,16 @@
         </div>
       </div>
 
+      <!-- Link to the explainer page (inside/), opened in the browser so the installed app keeps its place -->
+      <div class="section-label">About</div>
+      <a class="setting-row" href="inside/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">
+        <div style="padding-right: 10px;">
+          <div class="setting-label">Inside DRIFTS</div>
+          <div class="setting-sub">How the face model works, the app flow and the networks behind it</div>
+        </div>
+        <span aria-hidden="true" style="color:var(--ios-subtext);font-size:20px">&rsaquo;</span>
+      </a>
+
     </div>
 
     <!-- ==================== GARAGE: CAR MAINTENANCE TRACKER ==================== -->
@@ -704,6 +717,9 @@
 <script src="js/ats.js"></script>
 <script src="js/ble.js"></script>
 <script src="js/trips.js"></script>
+<script src="js/scoring.js"></script>
+<!-- MediaPipe Tasks Vision (global "Vision"), bundled so face checks work offline -->
+<script src="vendor/mediapipe/vision_bundle.js"></script>
 <script src="js/vision.js"></script>
 <script src="js/fusion.js"></script>
 <script src="js/devmode.js"></script>
