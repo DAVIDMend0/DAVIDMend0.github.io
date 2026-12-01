@@ -20,7 +20,7 @@
     face_landmarks_detector: { file: 'models/face_landmarks_detector.tflite', title: 'Face landmarks', step: 'Step 2',
       blurb: 'The largest network. It takes a 256×256 crop of the face and outputs 1,434 numbers, the x, y, z of 478 points, plus a face-presence score. Same phone-friendly building blocks, with PReLU activations.' },
     face_blendshapes: { file: 'models/face_blendshapes.tflite', title: 'Blendshapes', step: 'Step 3',
-      blurb: 'No image at all: it reads 146 of the face points (x, y) and outputs 52 expression scores, including eyeBlinkLeft and eyeBlinkRight. It alternates normalization (mean, variance, square root) with transposes and 1×1 convolutions, so it mixes information across points and then across features.' }
+      blurb: 'No image at all: it reads 146 of the face points (x, y) and outputs 52 expression scores, including eyeBlinkLeft and eyeBlinkRight (used by v7; v6 leaves this network off). It alternates normalization (mean, variance, square root) with transposes and 1×1 convolutions, so it mixes information across points and then across features.' }
   };
 
   // ---------- Op names, colours (category) and plain-language explanations ----------

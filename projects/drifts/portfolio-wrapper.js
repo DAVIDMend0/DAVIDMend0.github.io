@@ -8,11 +8,15 @@
      <script src="portfolio-wrapper.js" data-home="../../"></script>
    data-home     = relative path from the page to the portfolio root.
    data-position = "top-left" (default) or "bottom-left" for the back link.
+   data-badge    = optional status label, e.g. "v6 · in real-world testing": shown next
+                   to the back link (computers) and in the safety notice (phones).
    ========================================================================== */
 (function () {
     var script = document.currentScript;
     var home = (script && script.getAttribute('data-home')) || '/';
     var position = (script && script.getAttribute('data-position')) || 'top-left';
+    var badge = (script && script.getAttribute('data-badge')) || '';
+    var escText = function (t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; };
 
     var embedded = false;
     try { embedded = window.self !== window.top; } catch (e) { embedded = true; }
@@ -31,6 +35,12 @@
         'opacity:.6;transition:opacity .2s ease,background .2s ease}',
         '.pf-back.pf-bottom{top:auto;bottom:18px}',
         '.pf-back:hover,.pf-back:focus-visible{opacity:1;background:rgba(255,255,255,.92)}',
+        '.pf-badge{position:fixed;top:18px;z-index:9000;display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;',
+        'font:600 12px/1 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif;color:#7a4b00;background:#fff4dc;border:1px solid #f5c26b}',
+        '.pf-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:#ff9500}',
+        '.pf-badge.pf-bottom{top:auto;bottom:18px}',
+        '@media (max-width:460px){.pf-badge{display:none}}',
+        '.pf-safety-badge{display:inline-block;margin:-4px 0 12px;padding:4px 10px;border-radius:999px;background:#fff4dc;color:#7a4b00;font-size:13px;font-weight:600}',
         '@media (max-width:460px){.pf-back{display:none}}',
         '.pf-safety{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:24px;',
         'background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}',
@@ -73,6 +83,13 @@
             back.href = home;
             back.innerHTML = '&larr; Back to portfolio';
             document.body.appendChild(back);
+            if (badge) {
+                var pill = document.createElement('span');
+                pill.className = 'pf-badge' + (position === 'bottom-left' ? ' pf-bottom' : '');
+                pill.textContent = badge;
+                pill.style.left = (18 + back.offsetWidth + 8) + 'px';
+                document.body.appendChild(pill);
+            }
         }
 
         // Safety notice every time the app launches on a phone.
@@ -87,6 +104,7 @@
                 '<div class="pf-safety-card">' +
                     '<div class="pf-safety-icon" aria-hidden="true">!</div>' +
                     '<h2 id="pfSafetyTitle">Testing version only</h2>' +
+                    (badge ? '<div class="pf-safety-badge">' + escText(badge) + '</div>' : '') +
                     '<p id="pfSafetyText">This version of DRIFTS is for testing only. It should not be used while operating a motor vehicle without supervision.</p>' +
                     '<button type="button" class="pf-safety-btn" id="pfSafetyOk">I have assistance</button>' +
                     (embedded ? '' : '<a class="pf-safety-leave" href="' + home + '">Back to portfolio</a>') +

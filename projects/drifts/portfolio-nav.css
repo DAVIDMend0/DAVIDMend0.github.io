@@ -1,0 +1,82 @@
+/* ==========================================================================
+   portfolio-nav.css: the portfolio's top navigation, for the DRIFTS pages
+   (Inside DRIFTS, Build history). Same look as the main site's #navbar:
+   mono uppercase links, the DM logo with its red corner, a theme switch.
+   Self-contained colours so it works on any page. Light mode = html.light-mode,
+   the same class (and localStorage "theme") the portfolio uses.
+   ========================================================================== */
+:root {
+  --pfn-bg: #0a0a0b; --pfn-nav: rgba(10, 10, 11, 0.86);
+  --pfn-fg: #fafafa; --pfn-fg3: #a1a1aa; --pfn-fg4: #71717a;
+  --pfn-line: rgba(255, 255, 255, 0.08); --pfn-line2: rgba(255, 255, 255, 0.18);
+  --pfn-red: #e5372a; --pfn-on: #0a0a0b;
+  --pfn-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --pfn-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+html.light-mode {
+  --pfn-bg: #fafaf9; --pfn-nav: rgba(250, 250, 249, 0.88);
+  --pfn-fg: #09090b; --pfn-fg3: #52525b; --pfn-fg4: #8a8a93;
+  --pfn-line: rgba(9, 9, 11, 0.09); --pfn-line2: rgba(9, 9, 11, 0.2);
+  --pfn-red: #d62718; --pfn-on: #fafaf9;
+}
+
+.pfn { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; background: var(--pfn-nav);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--pfn-line); }
+.pfn a { text-decoration: none; }
+.pfn-bar { max-width: 1120px; margin: 0 auto; padding: 14px 6%; display: flex; align-items: center; gap: 24px; box-sizing: content-box; }
+@media (min-width: 1300px) { .pfn-bar, .pfn-sub-inner { padding-left: 0; padding-right: 0; } }
+
+.pfn-logo { display: inline-flex; align-items: center; gap: 12px; font: 500 0.82rem/1 var(--pfn-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--pfn-fg); white-space: nowrap; }
+.pfn-logo-accent { position: relative; display: inline-grid; place-items: center; height: 30px; padding: 0 6px; border: 1px solid var(--pfn-line2); border-radius: 4px; font-size: 0.7rem; font-weight: 600; }
+.pfn-logo-accent::after { content: ""; position: absolute; right: -1px; bottom: -1px; width: 8px; height: 8px; background: var(--pfn-red); }
+
+.pfn-links { list-style: none; margin: 0 0 0 auto; padding: 0; display: flex; align-items: center; gap: 24px; }
+.pfn-links a, .pfn-sub a { white-space: nowrap; }
+.pfn-links a { position: relative; display: inline-block; padding: 6px 2px; font: 400 0.74rem/1.6 var(--pfn-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--pfn-fg3); transition: color 0.2s; }
+.pfn-links a::after { content: ""; position: absolute; left: 0; bottom: 0; width: 0; height: 2px; background: var(--pfn-red); transition: width 0.25s; }
+.pfn-links a:hover, .pfn-links a:focus-visible { color: var(--pfn-fg); }
+.pfn-links a:hover::after, .pfn-links a:focus-visible::after { width: 100%; }
+.pfn-num { display: none; margin-right: 8px; color: var(--pfn-fg4); }
+.pfn-links .pfn-resume a { padding: 6px 12px; border: 1px solid var(--pfn-line2); border-radius: 4px; font-weight: 500; }
+.pfn-links .pfn-resume a::after { display: none; }
+.pfn-links .pfn-resume a:hover { background: var(--pfn-fg); color: var(--pfn-on); border-color: var(--pfn-fg); }
+
+.pfn-actions { display: flex; align-items: center; gap: 14px; }
+.pfn-theme { position: relative; width: 46px; height: 24px; padding: 0; border: 1px solid var(--pfn-line2); border-radius: 34px; background: transparent; cursor: pointer; flex-shrink: 0; }
+.pfn-theme::before { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--pfn-fg); transition: transform 0.25s; }
+html:not(.light-mode) .pfn-theme::before { transform: translateX(22px); }
+.pfn-burger { display: none; flex-direction: column; justify-content: center; gap: 5px; width: 40px; height: 40px; padding: 8px; margin-right: -8px; border: 0; background: none; cursor: pointer; }
+.pfn-burger span { display: block; height: 2px; background: var(--pfn-fg); transition: transform 0.25s, opacity 0.2s; }
+.pfn-burger[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.pfn-burger[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.pfn-burger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+.pfn :focus-visible { outline: 2px solid var(--pfn-red); outline-offset: 2px; }
+
+/* Second row: where you are inside DRIFTS */
+.pfn-sub { border-top: 1px solid var(--pfn-line); }
+.pfn-sub-inner { max-width: 1120px; margin: 0 auto; padding: 0 6%; display: flex; align-items: center; gap: 4px 22px; overflow-x: auto; scrollbar-width: none; box-sizing: content-box; }
+.pfn-sub-inner::-webkit-scrollbar { display: none; }
+.pfn-sub a, .pfn-sub span { flex-shrink: 0; padding: 10px 0; font: 500 0.72rem/1.4 var(--pfn-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--pfn-fg3); white-space: nowrap; border-bottom: 2px solid transparent; }
+.pfn-sub .pfn-section { color: var(--pfn-fg); font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+.pfn-sub .pfn-section::before { content: ""; width: 14px; height: 4px; background: var(--pfn-red); }
+.pfn-sub a:hover { color: var(--pfn-fg); }
+.pfn-sub a[aria-current="page"] { color: var(--pfn-fg); border-bottom-color: var(--pfn-red); }
+.pfn-sub .pfn-app { margin-left: auto; }
+
+@media (max-width: 1040px) {
+  .pfn-bar { padding: 12px 20px; }
+  .pfn-sub-inner { padding: 0 20px; }
+  .pfn-burger { display: flex; }
+  .pfn-actions { margin-left: auto; }
+  .pfn-links { position: absolute; top: 100%; left: 0; right: 0; margin: 0; flex-direction: column; align-items: stretch; gap: 0;
+    padding: 8px 20px 20px; background: var(--pfn-bg); border-bottom: 1px solid var(--pfn-line); display: none; max-height: calc(100vh - 64px); overflow-y: auto; }
+  .pfn-links.open { display: flex; }
+  .pfn-links li { border-bottom: 1px solid var(--pfn-line); }
+  .pfn-links a { display: block; padding: 12px 0; font-size: 0.95rem; color: var(--pfn-fg); }
+  .pfn-links a::after { display: none; }
+  .pfn-num { display: inline; }
+  .pfn-links .pfn-resume { border-bottom: 0; margin-top: 14px; }
+  .pfn-links .pfn-resume a { text-align: center; }
+  .pfn-sub .pfn-app { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .pfn *, .pfn *::before, .pfn *::after { transition: none !important; } }

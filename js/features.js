@@ -788,9 +788,11 @@
                     v2:     { url: 'projects/drifts/versions/v2-sensor-gated.html',  date: 'Oct 14 2026', desc: 'Phone sensors decide when the camera wakes' },
                     v3:     { url: 'projects/drifts/versions/v3-bluetooth.html',     date: 'Oct 22 2026', desc: 'Adds Bluetooth alert module + G29 test rig' },
                     v4:     { url: 'projects/drifts/versions/v4-single-file.html',   date: 'Nov 04 2026', desc: 'Last single-file build (iOS-style redesign)' },
-                    v5:     { url: 'projects/drifts/versions/v5-garage/',            date: 'Nov 17 2026', desc: 'Garage tab, GPS, driving mode, SOS (EAR eyes, gyro sensor rule)' },
-                    v6:     { url: 'projects/drifts/',                               date: 'Nov 30 2026', desc: 'Offline face model (blink score), Driving Score feeds sensors' },
-                    latest: { url: 'projects/drifts/',                               date: 'current',     desc: 'Same as v6, the build live on this page' },
+                    v5:     { url: 'projects/drifts/versions/v5-garage/',            date: 'Nov 17 2026', desc: 'STABLE · Garage tab, GPS, driving mode, SOS' },
+                    v6:     { url: 'projects/drifts/versions/v6-offline/',           date: 'Dec 01 2026', desc: 'TESTING · v5 rules on the offline face model' },
+                    v7:     { url: 'projects/drifts/',                               date: 'Nov 30 2026', desc: 'TESTING · blink score + head pose, Driving Score' },
+                    stable: { url: 'projects/drifts/versions/v5-garage/',            date: 'v5',          desc: 'The stable build (same as v5)' },
+                    latest: { url: 'projects/drifts/',                               date: 'v7',          desc: 'The newest build, in real-world testing' },
                     inside: { url: 'projects/drifts/inside/',                        date: 'explainer',   desc: 'Inside DRIFTS: how the face model works' },
                     history:{ url: 'projects/drifts/versions/',                      date: 'all builds',  desc: 'Build history page with every version' }
                 };

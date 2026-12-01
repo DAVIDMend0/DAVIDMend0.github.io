@@ -4,7 +4,8 @@
 // downloads the newest files in the background. Visitors see your changes the
 // NEXT time they open the app. Bump CACHE_VERSION when you add, rename or remove
 // files, so old copies get cleaned out.
-const CACHE_VERSION = 'drifts-v12';
+const CACHE_VERSION = 'drifts-v16';   // DRIFTS v7 (this folder)
+const CACHE_PREFIX = 'drifts-v';
 const APP_CACHE = `${CACHE_VERSION}-app`;
 const CDN_CACHE = `${CACHE_VERSION}-cdn`;
 
@@ -90,7 +91,8 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(
-        keys.filter((k) => !k.startsWith(CACHE_VERSION) && k !== ENGINE_CACHE).map((k) => caches.delete(k))
+        // Only this build's old caches: versions/v6-offline/ has its own worker and caches (drifts6-*)
+        keys.filter((k) => k.startsWith(CACHE_PREFIX) && !k.startsWith(CACHE_VERSION) && k !== ENGINE_CACHE).map((k) => caches.delete(k))
       ))
       .then(() => self.clients.claim())
   );

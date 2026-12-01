@@ -1316,3 +1316,9 @@ html::-webkit-scrollbar-corner { background: var(--bg); }
 @supports not selector(::-webkit-scrollbar) {
     html { scrollbar-color: var(--sb-block) var(--bg); }
 }
+
+/* DRIFTS v6 status note under the spotlight copy */
+.spotlight-testing { border-left: 3px solid var(--m-yellow); padding: 4px 0 4px 14px; }
+.spotlight-testing-tag { display: inline-block; margin-right: 6px; padding: 2px 8px; border: 1px solid var(--line-strong); border-radius: 4px; font: 600 0.68rem/1.6 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg); vertical-align: 1px; }
+.spotlight-testing a { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--m-yellow); white-space: nowrap; }
+@media (max-width: 1024px) { .spotlight-testing { text-align: left; } }

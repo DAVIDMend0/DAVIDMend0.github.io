@@ -122,7 +122,8 @@
   .screen {
     flex: 1;
     min-height: 0;
-    padding: 16px 16px 240px;
+    /* Extra room under the last card so bottom buttons clear the floating tab bar */
+    padding: 16px 16px calc(340px + env(safe-area-inset-bottom, 0px));
     overflow-y: auto;
     overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
@@ -199,7 +200,9 @@
 /* Scrollable Screen Container */
 .screen {
   flex: 1;
-  padding: 14px 16px 120px;
+  /* Extra room so the last buttons clear the floating tab bar. This rule comes after the
+     phone media query above, so it is the one that applies on phones too. */
+  padding: 14px 16px calc(260px + env(safe-area-inset-bottom, 0px));
   display: none;
   overflow-y: auto;
   overflow-x: hidden;

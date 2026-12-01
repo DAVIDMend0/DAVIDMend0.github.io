@@ -9,36 +9,37 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <style>
-/* Layout: one technical teardown column; a live face-mesh "scope" beside the opening, then the pipeline as a left-to-right signal chain */
+/* Styled to match the portfolio (css/theme.css): near-black / off-white, Inter + JetBrains Mono,
+   Mondrian red / blue / yellow used sparingly. Dark by default; light = html.light-mode, the same
+   class and localStorage "theme" the portfolio uses (set by portfolio-nav.js). */
 :root {
-  --bg: #f2f4f7;
-  --panel: #ffffff;
-  --ink: #141a22;
-  --muted: #5b6676;
-  --line: #d9dee6;
-  --accent: #0a62e8;      /* DRIFTS blue: the camera/model path */
-  --mesh: #0a62e8;
-  --ok: #1f9d4f;
-  --warn: #c76a00;
-  --bad: #d22f27;
-  --chip: #e8edf5;
-  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
-  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
-  --font-data: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0d1117; --panel: #151b24; --ink: #e8edf4; --muted: #96a2b4; --line: #263040;
-    --accent: #5b9dff; --mesh: #5b9dff; --ok: #3ccb74; --warn: #f0a23a; --bad: #ff6a60; --chip: #1d2633;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0d1117; --panel: #151b24; --ink: #e8edf4; --muted: #96a2b4; --line: #263040;
-  --accent: #5b9dff; --mesh: #5b9dff; --ok: #3ccb74; --warn: #f0a23a; --bad: #ff6a60; --chip: #1d2633;
+  --bg: #0a0a0b;
+  --panel: #111113;
+  --ink: #fafafa;
+  --ink-2: #d4d4d8;
+  --muted: #a1a1aa;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.18);
+  --accent: #3a6fd8;      /* Mondrian blue: the camera/model path */
+  --mesh: #5b8ff0;
+  --m-red: #e5372a; --m-blue: #3a6fd8; --m-yellow: #f5c518;
+  --ok: #34c759;
+  --warn: #ff9f0a;
+  --bad: #ff453a;
+  --chip: #17171a;
+  --font-display: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-data: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   color-scheme: dark;
+}
+html.light-mode {
+  --bg: #fafaf9; --panel: #ffffff; --ink: #09090b; --ink-2: #27272a; --muted: #52525b;
+  --line: rgba(9, 9, 11, 0.09); --line-strong: rgba(9, 9, 11, 0.2);
+  --accent: #1f4fa3; --mesh: #1f4fa3; --m-red: #d62718; --m-blue: #1f4fa3; --m-yellow: #f2c200;
+  --ok: #1f9d4f; --warn: #c76a00; --bad: #d22f27; --chip: #f4f4f5;
+  color-scheme: light;
 }
 
 * { box-sizing: border-box; }
@@ -48,14 +49,33 @@ body {
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
   padding-block: 0 64px;
+  transition: background-color .2s;
 }
 .wrap { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 72px; }
-h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; text-wrap: balance; margin: 0; }
-h1 { font-size: clamp(2.4rem, 6vw, 4rem); letter-spacing: -0.02em; }
-h2 { font-size: clamp(1.6rem, 3.4vw, 2.2rem); letter-spacing: -0.01em; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.1; text-wrap: balance; margin: 0; color: var(--ink); font-weight: 700; }
+h1 { font-size: clamp(2.6rem, 6vw, 4.2rem); letter-spacing: -0.035em; }
+h2 { font-size: clamp(1.6rem, 3.4vw, 2.3rem); letter-spacing: -0.025em; }
 h3 { font-size: 1.15rem; }
 p { margin: 0; max-width: 65ch; }
-.eyebrow { font-family: var(--font-data); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+/* Section kicker, as on the portfolio: a short Mondrian bar + mono label */
+.eyebrow { display: flex; align-items: center; gap: 12px; font-family: var(--font-data); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.eyebrow::before { content: ""; width: 28px; height: 4px; background: var(--block, var(--m-red)); flex-shrink: 0; }
+section:nth-of-type(3n+1) { --block: var(--m-blue); }
+section:nth-of-type(3n+2) { --block: var(--m-yellow); }
+section:nth-of-type(3n+3) { --block: var(--m-red); }
+.status-note { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; padding: 6px 12px; border: 1px solid var(--line-strong); border-left: 3px solid var(--m-yellow); border-radius: 4px; font: 500 0.78rem var(--font-data); color: var(--ink-2); }
+.status-note a { color: var(--ink); white-space: nowrap; }
+/* Which DRIFTS build uses a piece: v6 = v5's rules offline, v7 = new rules */
+.builds { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.bt { font: 600 0.66rem/1.5 var(--font-data); letter-spacing: 0.06em; text-transform: uppercase; padding: 1px 6px; border-radius: 3px; border: 1px solid var(--line-strong); color: var(--muted); white-space: nowrap; }
+.bt.v6 { border-color: var(--m-yellow); color: var(--ink); }
+.bt.v7 { border-color: var(--m-blue); color: var(--ink); }
+.split { display: grid; gap: 4px; }
+.split b.v6, .split b.v7 { font-weight: 600; }
+.rules-seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 6px; overflow: hidden; align-self: flex-start; }
+.rules-seg button { font: 600 0.82rem var(--font-body); padding: 7px 12px; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.rules-seg button + button { border-left: 1px solid var(--line-strong); }
+.rules-seg button.on { background: var(--ink); color: var(--bg); }
 .mono { font-family: var(--font-data); font-variant-numeric: tabular-nums; }
 .muted { color: var(--muted); }
 section { display: flex; flex-direction: column; gap: 20px; }
@@ -67,20 +87,20 @@ a { color: var(--accent); }
 .hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: center; padding-top: 48px; }
 .hero > * { min-width: 0; }
 .hero p.lead { font-size: 1.15rem; color: var(--muted); margin-top: 16px; }
-.scope { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.scope { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 .scope canvas { width: 100%; aspect-ratio: 1 / 1; max-width: 100%; display: block; }
 .scope-readout { display: flex; flex-wrap: wrap; gap: 8px 16px; font-family: var(--font-data); font-size: 0.8rem; color: var(--muted); }
 .scope-readout b { color: var(--ink); font-weight: 600; }
 
 /* Files */
 .files { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
-.file { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.file { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .file .path { font-family: var(--font-data); font-size: 0.82rem; color: var(--accent); word-break: break-all; }
 .file .what { font-size: 0.92rem; color: var(--muted); }
 .file .tag { align-self: flex-start; font-family: var(--font-data); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 8px; border-radius: 99px; background: var(--chip); color: var(--muted); }
 
 /* Pipeline */
-.chain { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--panel); }
+.chain { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--panel); }
 .stage { padding: 18px 16px; display: flex; flex-direction: column; gap: 10px; border-right: 1px solid var(--line); position: relative; min-width: 0; }
 .stage:last-child { border-right: 0; }
 .stage .step { font-family: var(--font-data); font-size: 0.72rem; color: var(--muted); letter-spacing: 0.08em; }
@@ -94,7 +114,7 @@ a { color: var(--accent); }
 }
 
 /* Model stats table */
-.tablebox { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.tablebox { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
 table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.92rem; }
 th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { font-family: var(--font-data); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
@@ -106,13 +126,13 @@ tfoot td { font-weight: 700; }
 
 /* App flow */
 .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-.lane { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.lane { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .lane h3 { font-size: 1rem; }
 .lane ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 0.9rem; display: flex; flex-direction: column; gap: 4px; }
 .lane .gate { font-family: var(--font-data); font-size: 0.78rem; color: var(--accent); }
 
 /* Simulator */
-.sim { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+.sim { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 22px; }
 .sim > * { min-width: 0; }
 .controls { display: flex; flex-direction: column; gap: 16px; }
 .ctl { display: flex; flex-direction: column; gap: 6px; }
@@ -124,7 +144,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .presets button { font: 600 0.82rem var(--font-body); padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--chip); color: var(--ink); cursor: pointer; }
 .presets button:hover { border-color: var(--accent); }
 .verdict { display: flex; flex-direction: column; gap: 14px; }
-.status { padding: 14px 16px; border-radius: 10px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
+.status { padding: 14px 16px; border-radius: 8px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
 .status .state { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; }
 .status.ok { border-color: var(--ok); } .status.ok .state { color: var(--ok); }
 .status.warn { border-color: var(--warn); } .status.warn .state { color: var(--warn); }
@@ -146,7 +166,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 
 /* Present it yourself */
 .tips { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-.tip { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.tip { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .tip ol { margin: 0; padding-left: 20px; color: var(--muted); font-size: 0.9rem; display: flex; flex-direction: column; gap: 4px; }
 footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 20px; }
 
@@ -154,8 +174,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
 /* Network viewer (netview.js) */
 .nv { --c-conv: var(--accent); --c-dw: #7a5af5; --c-act: #d9a400; --c-merge: var(--ok); --c-pool: #0e9aa7; --c-math: #d6457a; --c-shape: var(--muted); --c-io: var(--ink); --c-other: var(--muted);
   display: flex; flex-direction: column; gap: 14px; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .nv { --c-dw: #a08cff; --c-act: #f0c02e; --c-pool: #3cc6d0; --c-math: #ff79a6; } }
-:root[data-theme="dark"] .nv { --c-dw: #a08cff; --c-act: #f0c02e; --c-pool: #3cc6d0; --c-math: #ff79a6; }
+html:not(.light-mode) .nv { --c-dw: #a08cff; --c-act: #f0c02e; --c-pool: #3cc6d0; --c-math: #ff79a6; }
 .nv .c-conv { --c: var(--c-conv); } .nv .c-dw { --c: var(--c-dw); } .nv .c-act { --c: var(--c-act); } .nv .c-merge { --c: var(--c-merge); }
 .nv .c-pool { --c: var(--c-pool); } .nv .c-math { --c: var(--c-math); } .nv .c-shape { --c: var(--c-shape); } .nv .c-io { --c: var(--c-io); } .nv .c-other { --c: var(--c-other); }
 .nv-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -163,7 +182,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
 .nv-tab .nv-step { font: 600 0.68rem var(--font-data); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .nv-tab:hover { border-color: var(--accent); }
 .nv-tab.on { border-color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); }
-.nv-over { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 14px; min-height: 120px; }
+.nv-over { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 14px; min-height: 120px; }
 .nv-loading { color: var(--muted); font-family: var(--font-data); font-size: .85rem; }
 .nv-blurb { color: var(--muted); max-width: 80ch; }
 .nv-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
@@ -187,7 +206,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
 .nv-rung span:last-child { font-size: .72rem; color: var(--muted); white-space: nowrap; }
 .nv-arrow { color: var(--muted); padding-bottom: 26px; flex-shrink: 0; }
 .nv-main { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 14px; align-items: start; }
-.nv-graph { position: relative; border: 1px solid var(--line); border-radius: 12px; background:
+.nv-graph { position: relative; border: 1px solid var(--line); border-radius: 8px; background:
   radial-gradient(circle, color-mix(in srgb, var(--muted) 22%, transparent) 1px, transparent 1.2px) 0 0 / 18px 18px, var(--panel);
   height: min(75vh, 720px); min-height: 420px; overflow: auto; overscroll-behavior: contain; }
 .nv-canvas { padding: 12px; width: max-content; min-width: 100%; display: flex; justify-content: center; }
@@ -207,7 +226,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
 .nv-t2 { font: 500 10.5px var(--font-data); fill: var(--muted); }
 .nv-node:hover .nv-box, .nv-node:focus-visible .nv-box { stroke: var(--c); stroke-width: 1.5; }
 .nv-node.sel .nv-box { stroke: var(--accent); stroke-width: 2.5; fill: color-mix(in srgb, var(--accent) 9%, var(--panel)); }
-.nv-side { position: sticky; top: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; font-size: .92rem; max-height: min(75vh, 720px); overflow: auto; }
+.nv-side { position: sticky; top: calc(var(--pfn-h, 0px) + 16px); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px; font-size: .92rem; max-height: min(75vh, 720px); overflow: auto; }
 .nv-side p { margin: 0; color: var(--muted); }
 .nv-side h3 { font-size: 1.2rem; margin-top: 4px; }
 .nv-muted { color: var(--muted); }
@@ -248,15 +267,40 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
 }
 @media (prefers-reduced-motion: reduce) { .part .fill { transition: none; } }
 </style>
-<style>html{color-scheme:light} body{margin:0} img{max-width:100%} [hidden]{display:none!important}</style>
+<style>body{margin:0} img{max-width:100%} [hidden]{display:none!important}</style>
+<script>try { if (localStorage.getItem('theme') === 'light') document.documentElement.classList.add('light-mode'); } catch (e) {}</script>
+<link rel="stylesheet" href="../portfolio-nav.css">
 </head>
 <body>
-<!-- Way back to the app and the portfolio (added for the website) -->
-<nav class="site-nav" aria-label="Site" style="max-width:1080px;margin:0 auto;padding:18px 0 8px;display:flex;gap:18px;flex-wrap:wrap;font:600 .85rem var(--font-body)">
-  <a href="../" style="text-decoration:none">&larr; Open the DRIFTS app</a>
-  <a href="../versions/" style="text-decoration:none;color:var(--muted)">Build history</a>
-  <a href="../../../#drifts" style="text-decoration:none;color:var(--muted)">Back to portfolio</a>
+<!-- Portfolio navigation (projects/drifts/portfolio-nav.css + .js) -->
+<nav class="pfn" aria-label="Site">
+  <div class="pfn-bar">
+    <a class="pfn-logo" href="../../../"><span class="pfn-logo-accent">DM</span> David Mendoza</a>
+    <ul class="pfn-links" id="pfn-links">
+      <li><a href="../../../#drifts"><span class="pfn-num">01</span>DRIFTS</a></li>
+      <li><a href="../../../#about"><span class="pfn-num">02</span>About</a></li>
+      <li><a href="../../../#experience"><span class="pfn-num">03</span>Experience</a></li>
+      <li><a href="../../../#projects"><span class="pfn-num">04</span>Projects</a></li>
+      <li><a href="../../../#playground"><span class="pfn-num">05</span>Playground</a></li>
+      <li><a href="../../../#skills"><span class="pfn-num">06</span>Skills</a></li>
+      <li><a href="../../../#contact"><span class="pfn-num">07</span>Contact</a></li>
+      <li class="pfn-resume"><a href="../../../assets/docs/David_Mendoza_Resume.pdf" target="_blank" rel="noopener noreferrer">Resume &nearr;</a></li>
+    </ul>
+    <div class="pfn-actions">
+      <button type="button" class="pfn-theme"></button>
+      <button type="button" class="pfn-burger" aria-label="Open menu" aria-expanded="false" aria-controls="pfn-links"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+  <div class="pfn-sub">
+    <div class="pfn-sub-inner">
+      <a class="pfn-section" href="../../../#drifts">DRIFTS</a>
+      <a href="../inside/" aria-current="page">Inside DRIFTS</a>
+      <a href="../versions/">Build history</a>
+      <a class="pfn-app" href="../versions/v5-garage/" target="_blank" rel="noopener noreferrer">Open the app (v5 stable) &nearr;</a>
+    </div>
+  </div>
 </nav>
+
 <div class="wrap">
 
   <header class="hero">
@@ -264,6 +308,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
       <div class="eyebrow">DRIFTS · driver monitoring teardown</div>
       <h1>Inside DRIFTS</h1>
       <p class="lead">How a phone decides a driver is drowsy: three small neural networks find the face and read the eyes, then a page of plain rules turns those numbers into an alarm. Everything runs on the phone. No video leaves it.</p>
+      <p class="status-note">One face model, two rulebooks: v6 and v7 (both in real-world testing) run this same offline model and read it differently. <a href="../versions/">Build history</a></p>
     </div>
     <figure class="scope" style="margin:0">
       <canvas id="mesh" width="520" height="520" aria-label="Animated face mesh driven by the simulator below"></canvas>
@@ -276,12 +321,12 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <h2 id="where">Four files hold the brain, and two more hold the judgment</h2>
     <p class="muted">The "brain" is one file, <code>face_landmarker.task</code>. It is a zip archive: rename a copy to <code>.zip</code> and the three networks inside can be opened one by one. The decisions are made by DRIFTS's own code.</p>
     <div class="files">
-      <div class="file"><span class="tag">neural network</span><div class="path">face_landmarker.task / face_detector.tflite</div><div class="what">Finds the face and draws a box around it. 230 KB.</div></div>
-      <div class="file"><span class="tag">neural network</span><div class="path">face_landmarker.task / face_landmarks_detector.tflite</div><div class="what">Places 478 points on the face in 3D: eyelids, irises, nose, lips, jaw. 2.55 MB.</div></div>
-      <div class="file"><span class="tag">neural network</span><div class="path">face_landmarker.task / face_blendshapes.tflite</div><div class="what">Turns the points into 52 expression scores, including eyeBlinkLeft and eyeBlinkRight. 955 KB.</div></div>
-      <div class="file"><span class="tag">geometry</span><div class="path">face_landmarker.task / geometry_pipeline_metadata_landmarks.binarypb</div><div class="what">An average face shape used to work out head angle. 19 KB.</div></div>
-      <div class="file"><span class="tag">engine</span><div class="path">vendor/mediapipe/wasm/vision_wasm_internal.wasm</div><div class="what">Google MediaPipe runtime compiled to WebAssembly. Runs the networks on the phone's processor or graphics chip. 14.7 MB.</div></div>
-      <div class="file"><span class="tag">DRIFTS rules</span><div class="path">js/vision.js · js/fusion.js</div><div class="what">Reads the model's outputs and applies the thresholds: blink, microsleep, looking away, the 7-second check, the alertness score.</div></div>
+      <div class="file"><span class="tag">neural network</span><div class="path">face_landmarker.task / face_detector.tflite</div><div class="what">Finds the face and draws a box around it. 230 KB.</div><span class="builds"><span class="bt v6">v6</span><span class="bt v7">v7</span></span></div>
+      <div class="file"><span class="tag">neural network</span><div class="path">face_landmarker.task / face_landmarks_detector.tflite</div><div class="what">Places 478 points on the face in 3D: eyelids, irises, nose, lips, jaw. 2.55 MB.</div><span class="builds"><span class="bt v6">v6</span><span class="bt v7">v7</span></span></div>
+      <div class="file"><span class="tag">neural network</span><div class="path">face_landmarker.task / face_blendshapes.tflite</div><div class="what">Turns the points into 52 expression scores, including eyeBlinkLeft and eyeBlinkRight. 955 KB. v6 switches it off and measures the eyes from the points instead.</div><span class="builds"><span class="bt v7">v7 only</span></span></div>
+      <div class="file"><span class="tag">geometry</span><div class="path">face_landmarker.task / geometry_pipeline_metadata_landmarks.binarypb</div><div class="what">An average face shape used to work out head angle. 19 KB.</div><span class="builds"><span class="bt v7">v7 only</span></span></div>
+      <div class="file"><span class="tag">engine</span><div class="path">vendor/mediapipe/wasm/vision_wasm_internal.wasm</div><div class="what">Google MediaPipe runtime compiled to WebAssembly. Runs the networks on the phone's processor or graphics chip. 14.7 MB.</div><span class="builds"><span class="bt v6">v6</span><span class="bt v7">v7</span></span></div>
+      <div class="file"><span class="tag">DRIFTS rules</span><div class="path">js/vision.js · js/fusion.js</div><div class="what">Reads the model's outputs and applies the thresholds: blink, microsleep, looking away, the 7-second check, the alertness score. This is the part that differs: v6 keeps v5's rules, v7 has new ones.</div></div>
     </div>
   </section>
 
@@ -289,20 +334,19 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <div class="eyebrow">One camera frame, start to finish</div>
     <h2 id="pipeline">The signal chain, about 30 times a second</h2>
     <div class="chain">
-      <div class="stage"><div class="step">STEP 1</div><h3>Find the face</h3>
+      <div class="stage"><div class="step">STEP 1 <span class="builds"><span class="bt v6">v6</span><span class="bt v7">v7</span></span></div><h3>Find the face</h3>
         <div class="io">in <b>128×128</b> color image<br>out <b>896</b> candidate boxes × 16 numbers (box + 6 key points) and a confidence each</div>
         <p class="muted" style="font-size:.85rem">BlazeFace. After the first frame it is usually skipped: last frame's face position tells step 2 where to look.</p></div>
-      <div class="stage"><div class="step">STEP 2</div><h3>Map 478 points</h3>
+      <div class="stage"><div class="step">STEP 2 <span class="builds"><span class="bt v6">v6</span><span class="bt v7">v7</span></span></div><h3>Map 478 points</h3>
         <div class="io">in <b>256×256</b> crop of the face<br>out <b>1,434</b> numbers = 478 points × (x, y, z), plus "is a face present"</div>
         <p class="muted" style="font-size:.85rem">The biggest network: 1.2 million learned weights.</p></div>
-      <div class="stage"><div class="step">STEP 3</div><h3>Read expressions</h3>
-        <div class="io">in <b>146</b> selected points (x, y)<br>out <b>52</b> scores from 0 to 1</div>
-        <p class="muted" style="font-size:.85rem">DRIFTS averages eyeBlinkLeft and eyeBlinkRight.</p></div>
+      <div class="stage"><div class="step">STEP 3 <span class="builds"><span class="bt v7">v7 only</span></span></div><h3>Read the eyes</h3>
+        <div class="io split"><span><b class="v7">v7</b> blendshape network: <b>146</b> points → <b>52</b> scores; averages eyeBlinkLeft/Right</span><span><b class="v6">v6</b> skips it: eye aspect ratio (EAR) = eyelid gap ÷ eye width, from 6 points per eye</span></div></div>
       <div class="stage"><div class="step">STEP 4</div><h3>Head angle</h3>
-        <div class="io">in 478 points + average face<br>out <b>4×4</b> rotation matrix → yaw, pitch</div>
-        <p class="muted" style="font-size:.85rem">Plain geometry, no learning: fit the average face onto the measured one.</p></div>
+        <div class="io split"><span><b class="v7">v7</b> fits the average face → <b>4×4</b> rotation matrix → yaw, pitch</span><span><b class="v6">v6</b> nose position relative to the eyes → yaw, pitch</span></div>
+        <p class="muted" style="font-size:.85rem">Plain geometry, no learning, in both.</p></div>
       <div class="stage rules"><div class="step">STEP 5</div><h3>DRIFTS decides</h3>
-        <div class="io">blink ≥ <b>0.5</b> → closed<br>closed &gt; <b>0.5 s</b> → microsleep<br>yaw &gt; <b>28°</b> or pitch &gt; <b>25°</b> → looking away<br><b>7 s</b> clear → verified</div></div>
+        <div class="io"><b class="v7">v7</b> blink ≥ <b>0.5</b> → closed<br><b class="v6">v6</b> EAR &lt; <b>0.21</b> → closed<br>closed &gt; <b>0.5 s</b> → microsleep<br>yaw &gt; <b>28°</b> or pitch &gt; <b>25°</b> → looking away<br><b>7 s</b> clear → verified</div></div>
     </div>
   </section>
 
@@ -329,7 +373,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <h2 id="flow">The camera only wakes when something looks wrong</h2>
     <p class="muted">Running the face model nonstop would drain the battery, so DRIFTS works in stages. Cheap sensors watch all the time; the camera is the second opinion.</p>
     <div class="flow">
-      <div class="lane"><div class="gate">STAGE 1 · always on</div><h3>Sensors</h3><ul><li>GPS speed: hard brakes, fast starts</li><li>Gyroscope: harsh turns</li><li>G29 wheel, ATS game (developer mode)</li></ul><div class="gate">anomaly score ≥ 50 →</div></div>
+      <div class="lane"><div class="gate">STAGE 1 · always on</div><h3>Sensors</h3><ul><li><b>v7:</b> GPS speed (hard brakes, fast starts) and true yaw rate (harsh turns)</li><li><b>v6:</b> any gyro axis over 145°/s</li><li>Both: jolts over 2.65 g; G29 wheel, ATS game (developer mode)</li></ul><div class="gate">anomaly score ≥ 50 →</div></div>
       <div class="lane"><div class="gate">STAGE 2 · on demand</div><h3>Camera check</h3><ul><li>Face model runs for 7 seconds</li><li>Also every 15 min as a routine check</li><li>Eyes open + facing forward → back to sleep</li></ul><div class="gate">eyes closed or looking away →</div></div>
       <div class="lane"><div class="gate">SCORE</div><h3>UFAS alertness</h3><ul><li>Fatigue = 0.45 eyes + 0.30 sensors + 0.25 gaze</li><li>Each camera alert lowers the trip ceiling 25 points</li><li>Recovers about 5 points a minute</li></ul><div class="gate">alert →</div></div>
       <div class="lane"><div class="gate">STAGE 3 · intervene</div><h3>Alerts</h3><ul><li>Seat vibration, then buzzer after 1 s</li><li>Bluetooth module (ESP32 / Pi)</li><li>Full-screen alarm after 4 alerts</li></ul></div>
@@ -339,9 +383,10 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   <section aria-labelledby="sim">
     <div class="eyebrow">Try the rules</div>
     <h2 id="sim">Move the sliders, see what DRIFTS decides</h2>
-    <p class="muted">This panel runs the same formula and thresholds as <code>js/fusion.js</code>, with the camera check active. The face at the top of the page follows these sliders.</p>
+    <p class="muted">This panel runs the same formula and thresholds as each build's <code>js/fusion.js</code>, with the camera check active. Switch between v7's and v6's rules: only the eye input changes. The face at the top of the page follows these sliders.</p>
     <div class="sim">
       <div class="controls">
+        <div class="rules-seg" role="group" aria-label="Which build's rules"><button type="button" data-rules="v7" class="on" aria-pressed="true">v7 rules</button><button type="button" data-rules="v6" aria-pressed="false">v6 rules (as v5)</button></div>
         <div class="presets" role="group" aria-label="Example situations">
           <button type="button" data-preset="alert">Alert driver</button>
           <button type="button" data-preset="blink">Normal blink</button>
@@ -350,11 +395,12 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
           <button type="button" data-preset="brake">Hard brake</button>
         </div>
         <div class="ctl"><label for="blink">Eye blink score <span id="blink-v"></span></label><input id="blink" type="range" min="0" max="1" step="0.01" value="0.08"><small>Model output: 0 = wide open, 1 = shut. Closed at 0.5 or more.</small></div>
-        <div class="ctl"><label for="closedFor">Eyes closed for <span id="closedFor-v"></span></label><input id="closedFor" type="range" min="0" max="3" step="0.1" value="0"><small>Only counts while the blink score says closed. Over 0.5 s is a microsleep.</small></div>
+        <div class="ctl" id="ear-ctl" hidden><label for="ear">Eye aspect ratio (EAR) <span id="ear-v"></span></label><input id="ear" type="range" min="0.05" max="0.40" step="0.01" value="0.30"><small>Eyelid gap ÷ eye width from the face points. About 0.30 when open; closed below 0.21.</small></div>
+        <div class="ctl"><label for="closedFor">Eyes closed for <span id="closedFor-v"></span></label><input id="closedFor" type="range" min="0" max="3" step="0.1" value="0"><small>Only counts while the eyes read as closed. Over 0.5 s is a microsleep.</small></div>
         <div class="ctl"><label for="yaw">Head turn (yaw) <span id="yaw-v"></span></label><input id="yaw" type="range" min="-60" max="60" step="1" value="4"><small>From the driver's normal position. Over 28° either way = looking away.</small></div>
         <div class="ctl"><label for="pitch">Head nod (pitch) <span id="pitch-v"></span></label><input id="pitch" type="range" min="-45" max="45" step="1" value="-2"><small>Over 25° up or down = looking away. Phones in laps cause big downward pitch.</small></div>
         <div class="ctl"><label for="perclos">PERCLOS <span id="perclos-v"></span></label><input id="perclos" type="range" min="0" max="100" step="1" value="6"><small>Share of the last ~6 s with eyes closed. A standard drowsiness measure.</small></div>
-        <div class="ctl"><label for="anomaly">Sensor anomaly score <span id="anomaly-v"></span></label><input id="anomaly" type="range" min="0" max="100" step="1" value="5"><small>Built up by hard brakes (+30), very hard brakes (+60), harsh turns (+30). 50+ wakes the camera.</small></div>
+        <div class="ctl"><label for="anomaly">Sensor anomaly score <span id="anomaly-v"></span></label><input id="anomaly" type="range" min="0" max="100" step="1" value="5"><small id="anomaly-help">Built up by hard brakes (+30), very hard brakes (+60), harsh turns (+30). 50+ wakes the camera.</small></div>
       </div>
       <div class="verdict" aria-live="polite">
         <div class="status ok" id="status"><div class="state" id="state">Driver verified</div><div class="muted" id="state-why" style="font-size:.9rem"></div></div>
@@ -377,19 +423,24 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <div class="nv" id="nv"><noscript>The network viewer needs JavaScript.</noscript></div>
   </section>
 
-  <footer>Model figures counted from MediaPipe Face Landmarker (float16 v1, Apache 2.0, by Google) as bundled in DRIFTS; thresholds and weights from DRIFTS's <code>js/vision.js</code>, <code>js/fusion.js</code> and <code>js/scoring.js</code>.</footer>
+  <footer>Model figures counted from MediaPipe Face Landmarker (float16 v1, Apache 2.0, by Google) as bundled in DRIFTS v6 and v7; thresholds and weights from DRIFTS's <code>js/vision.js</code>, <code>js/fusion.js</code> and <code>js/scoring.js</code>.</footer>
 </div>
 
 <script>
 (function () {
   const $ = (id) => document.getElementById(id);
-  const ids = ['blink', 'closedFor', 'yaw', 'pitch', 'perclos', 'anomaly'];
+  const ids = ['blink', 'ear', 'closedFor', 'yaw', 'pitch', 'perclos', 'anomaly'];
   const presets = {
-    alert:      { blink: 0.08, closedFor: 0,   yaw: 4,   pitch: -2,  perclos: 6,  anomaly: 5 },
-    blink:      { blink: 0.92, closedFor: 0.2, yaw: 2,   pitch: 0,   perclos: 9,  anomaly: 5 },
-    microsleep: { blink: 0.96, closedFor: 1.4, yaw: 3,   pitch: 12,  perclos: 38, anomaly: 20 },
-    phone:      { blink: 0.25, closedFor: 0,   yaw: 10,  pitch: -34, perclos: 10, anomaly: 10 },
-    brake:      { blink: 0.1,  closedFor: 0,   yaw: 6,   pitch: -4,  perclos: 8,  anomaly: 58 }
+    alert:      { blink: 0.08, ear: 0.30, closedFor: 0,   yaw: 4,   pitch: -2,  perclos: 6,  anomaly: 5 },
+    blink:      { blink: 0.92, ear: 0.12, closedFor: 0.2, yaw: 2,   pitch: 0,   perclos: 9,  anomaly: 5 },
+    microsleep: { blink: 0.96, ear: 0.10, closedFor: 1.4, yaw: 3,   pitch: 12,  perclos: 38, anomaly: 20 },
+    phone:      { blink: 0.25, ear: 0.26, closedFor: 0,   yaw: 10,  pitch: -34, perclos: 10, anomaly: 10 },
+    brake:      { blink: 0.1,  ear: 0.30, closedFor: 0,   yaw: 6,   pitch: -4,  perclos: 8,  anomaly: 58 }
+  };
+  let rules = 'v7';   // 'v7' = blink score, 'v6' = eye aspect ratio (v5's rules)
+  const ANOMALY_HELP = {
+    v7: 'Built up by hard brakes (+30), very hard brakes (+60), rapid acceleration (+20), harsh turns (+30). 50+ wakes the camera.',
+    v6: 'Built up by gyro swerves over 145°/s (up to +20 at a time) and jolts over 2.65 g. 50+ wakes the camera.'
   };
 
   function read() {
@@ -398,9 +449,9 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     return v;
   }
 
-  // Same rules as js/fusion.js (camera check active)
+  // Same rules as js/fusion.js (camera check active). Only the eye input differs between builds.
   function decide(v) {
-    const rawClosed = v.blink >= 0.5;
+    const rawClosed = rules === 'v6' ? v.ear < 0.21 : v.blink >= 0.5;
     const closedFor = rawClosed ? v.closedFor : 0;
     const eyesClosed = closedFor >= 0.5;
     const lookingAway = Math.abs(v.yaw) > 28 || Math.abs(v.pitch) > 25;
@@ -427,6 +478,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     const v = read();
     const d = decide(v);
     $('blink-v').textContent = v.blink.toFixed(2);
+    $('ear-v').textContent = v.ear.toFixed(2);
     $('closedFor-v').textContent = v.closedFor.toFixed(1) + ' s';
     $('yaw-v').textContent = (v.yaw > 0 ? '+' : '') + v.yaw + '°';
     $('pitch-v').textContent = (v.pitch > 0 ? '+' : '') + v.pitch + '°';
@@ -441,15 +493,20 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     parts.forEach(([id, val]) => { $(id).style.width = Math.min(100, val / 45 * 100) + '%'; $(id + '-v').textContent = '−' + val.toFixed(1); });
     $('formula').textContent = `100 − (0.45×${d.eye.toFixed(0)} + 0.30×${d.sensor} + 0.25×${d.gaze.toFixed(0)}) = ${d.live}`;
     const checks = [
-      [d.rawClosed, `Blink score ${v.blink.toFixed(2)} ${d.rawClosed ? '≥' : '<'} 0.50: eyes ${d.rawClosed ? 'closed' : 'open'} this frame`],
+      rules === 'v6'
+        ? [d.rawClosed, `EAR ${v.ear.toFixed(2)} ${d.rawClosed ? '<' : '≥'} 0.21: eyes ${d.rawClosed ? 'closed' : 'open'} this frame (v6 rule)`]
+        : [d.rawClosed, `Blink score ${v.blink.toFixed(2)} ${d.rawClosed ? '≥' : '<'} 0.50: eyes ${d.rawClosed ? 'closed' : 'open'} this frame (v7 rule)`],
       [d.eyesClosed, `Closed ${d.closedFor.toFixed(1)} s ${d.eyesClosed ? '≥' : '<'} 0.5 s: ${d.eyesClosed ? 'microsleep' : 'normal blink at most'}`],
       [d.lookingAway, `Yaw ${v.yaw}°, pitch ${v.pitch}°: ${d.lookingAway ? 'outside' : 'inside'} the 28° / 25° window`],
       [v.anomaly >= 50, `Sensor anomaly ${v.anomaly} ${v.anomaly >= 50 ? '≥' : '<'} 50: ${v.anomaly >= 50 ? 'camera wakes' : 'no trigger'}`],
       [!d.timerRuns, `7-second verification timer ${d.timerRuns ? 'running' : 'paused and reset'}`]
     ];
     $('checks').innerHTML = checks.map(([on, t]) => `<li class="${on ? 'on' : ''}"><span class="dot"></span><span>${t}</span></li>`).join('');
-    face.target = { yaw: v.yaw, pitch: v.pitch, blink: v.blink, level: d.level };
-    $('scope-readout').innerHTML = `<span>points <b>478</b></span><span>blink <b>${v.blink.toFixed(2)}</b></span><span>yaw <b>${v.yaw}°</b></span><span>pitch <b>${v.pitch}°</b></span><span>UFAS <b>${d.live}</b></span>`;
+    // The drawn eyelids follow whichever eye input the selected rules use
+    const lid = rules === 'v6' ? Math.max(0, Math.min(1, (0.31 - v.ear) / 0.21)) : v.blink;
+    face.target = { yaw: v.yaw, pitch: v.pitch, blink: lid, level: d.level };
+    const eyeRead = rules === 'v6' ? `<span>EAR <b>${v.ear.toFixed(2)}</b></span>` : `<span>blink <b>${v.blink.toFixed(2)}</b></span>`;
+    $('scope-readout').innerHTML = `<span>${rules}</span><span>points <b>478</b></span>${eyeRead}<span>yaw <b>${v.yaw}°</b></span><span>pitch <b>${v.pitch}°</b></span><span>UFAS <b>${d.live}</b></span>`;
   }
 
   // ---------- Face mesh scope: 478 points on a face-shaped surface, rotated in 3D ----------
@@ -510,6 +567,14 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   }
 
   ids.forEach(k => $(k).addEventListener('input', render));
+  document.querySelectorAll('[data-rules]').forEach(b => b.addEventListener('click', () => {
+    rules = b.dataset.rules;
+    document.querySelectorAll('[data-rules]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
+    $('blink').closest('.ctl').hidden = rules === 'v6';
+    $('ear-ctl').hidden = rules !== 'v6';
+    $('anomaly-help').textContent = ANOMALY_HELP[rules];
+    render();
+  }));
   document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
     const p = presets[b.dataset.preset];
     ids.forEach(k => { $(k).value = p[k]; });
@@ -524,5 +589,6 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
 <!-- DRIFTS's own network viewer: reads models/*.tflite (netview-parse.js) and draws them (netview.js) -->
 <script src="netview-parse.js"></script>
 <script src="netview.js"></script>
+<script src="../portfolio-nav.js"></script>
 </body>
 </html>
