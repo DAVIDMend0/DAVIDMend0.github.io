@@ -59,6 +59,7 @@ h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; letter-spacing: -.02em
 .build.testing .ver { background: transparent; border-color: var(--m-yellow); color: var(--fg); }
 .card p.status { margin: 10px 0 0; padding: 8px 12px; border-left: 3px solid var(--m-yellow); background: var(--surface-2); border-radius: 0 4px 4px 0; font-size: .9rem; }
 .card p.status.ok { border-left-color: var(--m-red); }
+.card p.status.prev { border-left-color: var(--line-strong); }
 .card p.status b { color: var(--fg); }
 .head h2 { font-size: 1.15rem; color: var(--fg); margin: 0; letter-spacing: -.01em; }
 .date { font: 500 .78rem var(--font-mono); color: var(--fg-4); margin-left: auto; }
@@ -114,7 +115,7 @@ h3 { color: var(--fg); font-size: 1.1rem; margin: 40px 0 12px; }
       <a class="pfn-section" href="../../../#drifts">DRIFTS</a>
       <a href="../inside/">Inside DRIFTS</a>
       <a href="../versions/" aria-current="page">Build history</a>
-      <a class="pfn-app" href="../versions/v5-garage/" target="_blank" rel="noopener noreferrer">Open the app (v5 stable) &nearr;</a>
+      <a class="pfn-app" href="../versions/v6-offline/" target="_blank" rel="noopener noreferrer">Open the app (v6 stable) &nearr;</a>
     </div>
   </div>
 </nav>
@@ -122,7 +123,7 @@ h3 { color: var(--fg); font-size: 1.1rem; margin: 40px 0 12px; }
 <div class="wrap">
   <div class="kicker">DRIFTS · build history</div>
   <h1>Every version, still running</h1>
-  <p class="lead">DRIFTS started as a camera-only model tester and grew into a phone app where cheap sensors decide when the camera wakes. Each build below is kept as it was, so you can open it and see how the idea changed. <strong style="color:var(--fg)">v5 is the stable build</strong>; v6 and v7 are in real-world testing.</p>
+  <p class="lead">DRIFTS started as a camera-only model tester and grew into a phone app where cheap sensors decide when the camera wakes. Each build below is kept as it was, so you can open it and see how the idea changed. <strong style="color:var(--fg)">v6 is the stable build</strong>; v7 is in real-world testing.</p>
 
   <ol class="builds" reversed>
     <li class="build testing">
@@ -138,20 +139,20 @@ h3 { color: var(--fg); font-size: 1.1rem; margin: 40px 0 12px; }
         <div class="meta"><a class="btn" href="../">Open v7 (testing)</a><span class="file">projects/drifts/</span></div>
       </div>
     </li>
-    <li class="build testing">
-      <div class="card">
-        <div class="head"><span class="ver">v6 · testing</span><h2>v5’s rules, offline</h2><span class="date">Dec 01 2026</span></div>
-        <p class="status"><b>In real-world testing.</b> Built to separate the two changes in v7: same offline engine as v7, same alertness rules as v5.</p>
-        <p>Installs on a phone and works offline with the bundled Face Landmarker, but reads it exactly the way v5 did: eyes from the eye-shape ratio, head angle from the nose position, and the original gyro rule for the sensor stage. No Driving Score.</p>
-        <div class="meta"><a class="btn" href="v6-offline/">Open v6 (testing)</a><span class="file">versions/v6-offline/</span></div>
-      </div>
-    </li>
     <li class="build current">
       <div class="card">
-        <div class="head"><span class="ver">v5 · stable</span><h2>Garage tab + driving mode</h2><span class="date">Nov 17 2026</span></div>
-        <p class="status ok"><b>Stable.</b> The build behind “Open Full Prototype” and the live phone on the portfolio.</p>
+        <div class="head"><span class="ver">v6 · stable</span><h2>v5’s rules, offline</h2><span class="date">Dec 01 2026</span></div>
+        <p class="status ok"><b>Stable.</b> Tested on real drives. The build behind “Open Full Prototype” and the live phone on the portfolio.</p>
+        <p>Installs on a phone and works offline with the bundled Face Landmarker, but reads it exactly the way v5 did: eyes from the eye-shape ratio, head angle from the nose position, and the original gyro rule for the sensor stage. No Driving Score.</p>
+        <div class="meta"><a class="btn primary" href="v6-offline/">Open v6</a><span class="file">versions/v6-offline/</span></div>
+      </div>
+    </li>
+    <li class="build">
+      <div class="card">
+        <div class="head"><span class="ver">v5</span><h2>Garage tab + driving mode</h2><span class="date">Nov 17 2026</span></div>
+        <p class="status prev"><b>Previous stable build.</b> Same rules as v6, but its face model loads from the internet, so it doesn’t work offline.</p>
         <p>The first multi-file build. Adds the Garage maintenance tracker, GPS speed and mileage, driving mode, routine face checks and SOS.</p>
-        <div class="meta"><a class="btn primary" href="v5-garage/">Open v5</a><span class="file">versions/v5-garage/</span></div>
+        <div class="meta"><a class="btn" href="v5-garage/">Open v5</a><span class="file">versions/v5-garage/</span></div>
       </div>
     </li>
     <li class="build">

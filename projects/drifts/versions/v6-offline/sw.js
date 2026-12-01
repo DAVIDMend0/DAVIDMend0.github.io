@@ -4,7 +4,7 @@
 // downloads the newest files in the background. Visitors see your changes the
 // NEXT time they open the app. Bump CACHE_VERSION when you add, rename or remove
 // files, so old copies get cleaned out.
-const CACHE_VERSION = 'drifts6-v1';   // DRIFTS v6 build (versions/v6-offline/)
+const CACHE_VERSION = 'drifts6-v2';   // DRIFTS v6 build (versions/v6-offline/)
 const CACHE_PREFIX = 'drifts6-';
 const APP_CACHE = `${CACHE_VERSION}-app`;
 const CDN_CACHE = `${CACHE_VERSION}-cdn`;

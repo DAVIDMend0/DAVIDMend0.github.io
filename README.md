@@ -92,15 +92,15 @@ To add a job: add an entry to `js/experience-data.js`, copy the `experience-card
 
 ## DRIFTS versions
 
-**Stable vs testing.** v5 is the **stable** build: "Open Full Prototype", the live phone on the portfolio, the Vision check modal's app button and the nav's "Open the app" all point to `projects/drifts/versions/v5-garage/`. v6 (`projects/drifts/versions/v6-offline/`) and v7 (`projects/drifts/`) are **in real-world testing**: marked on the portfolio, the Build history page, the terminal, and inside each app (`data-badge="v… · in real-world testing"` on its `portfolio-wrapper.js` tag). When one becomes stable, point those links at it and remove its badge.
+**Stable vs testing.** v6 is the **stable** build (since Dec 01 2026, after real-world testing; v5 was stable before it): "Open Full Prototype", the live phone on the portfolio, the Vision check modal's app button, the nav's "Open the app" and `drifts open stable` all point to `projects/drifts/versions/v6-offline/`. v7 (`projects/drifts/`) is **in real-world testing**: marked on the portfolio, the Build history page, the terminal, and inside the app (`data-badge="v7 · in real-world testing"` on its `portfolio-wrapper.js` tag). When v7 becomes stable, point those links at `projects/drifts/` and remove its badge.
 
-Every build stays online. Visitors find them on the **Build history** page (`projects/drifts/versions/`), linked from the DRIFTS section ("Other builds: v1 v2 v3 v4 v6 v7 · Build history"), from Inside DRIFTS, and from the terminal (`drifts --versions`, `drifts open v2`, `drifts history`).
+Every build stays online. Visitors find them on the **Build history** page (`projects/drifts/versions/`), linked from the DRIFTS section ("Other builds: v1 v2 v3 v4 v5 v7 (testing) · Build history"), from Inside DRIFTS, and from the terminal (`drifts --versions`, `drifts open v2`, `drifts history`).
 
 | Build | Date | Address | What it is |
 |---|---|---|---|
 | v7 (in real-world testing) | Nov 30 2026 | `projects/drifts/` | Offline face model with v7's rules (blink score, head-pose matrix), research-based Driving Score feeding the sensor stage. Multi-file PWA (`css/`, `js/`, `vendor/`, `sw.js`). |
-| v6 (in real-world testing) | Dec 01 2026 | `projects/drifts/versions/v6-offline/` | v5's code and rules on v7's offline engine: Face Landmarker from its own `vendor/` (landmarks only), own service worker, installable. No Driving Score. |
-| v5 (stable) | Nov 17 2026 | `projects/drifts/versions/v5-garage/` | First multi-file, installable build: Garage tab, GPS speed and mileage, driving mode, routine face checks, SOS |
+| v6 (stable) | Dec 01 2026 | `projects/drifts/versions/v6-offline/` | v5's code and rules on v7's offline engine: Face Landmarker from its own `vendor/` (landmarks only), own service worker, installable. No Driving Score. |
+| v5 (previous stable) | Nov 17 2026 | `projects/drifts/versions/v5-garage/` | First multi-file, installable build: Garage tab, GPS speed and mileage, driving mode, routine face checks, SOS |
 | v4 | Nov 04 2026 | `projects/drifts/versions/v4-single-file.html` | Last single-file build (iOS-style redesign) |
 | v3 | Oct 22 2026 | `projects/drifts/versions/v3-bluetooth.html` | Adds the Bluetooth alert module + G29 test rig |
 | v2 | Oct 14 2026 | `projects/drifts/versions/v2-sensor-gated.html` | Phone sensors decide when the camera wakes |
